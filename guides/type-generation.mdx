@@ -1,0 +1,146 @@
+---
+title: "Generating types"
+description: "Introspect your Postgres schema and generate typed client definitions with supabase gen types."
+---
+
+`supabase gen types` connects to a Postgres database, introspects its schema, and outputs typed definitions for your tables, views, and stored procedures. Generated types give you autocompletion and type safety when querying your database in application code.
+
+By default, types are output to stdout so you can redirect them to any file.
+
+## Basic usage
+
+You must specify exactly one source for the database to introspect:
+
+```bash
+# From the local development database
+supabase gen types --local > src/database.types.ts
+
+# From the linked Supabase project (via Management API)
+supabase gen types --linked > src/database.types.ts
+
+# From a project by ID (direct database connection)
+supabase gen types --project-id abc-def-123 > src/database.types.ts
+
+# From any Postgres connection string
+supabase gen types --db-url 'postgresql://user:password@host:5432/dbname' > src/database.types.ts
+```
+
+These source flags are mutually exclusive — specify only one per invocation.
+
+## Flags
+
+| Flag | Description |
+|---|---|
+| `--local` | Introspect the local development database (requires `supabase start`). |
+| `--linked` | Introspect the linked project via the Management API. |
+| `--project-id <id>` | Introspect a project by its ref using a direct connection. |
+| `--db-url <url>` | Introspect any Postgres database via a connection string. |
+| `--schema <schema>` | Schemas to include. Repeat the flag for multiple schemas. Defaults to `public`. |
+| `--lang <language>` | Output language. One of `typescript` (default), `go`, `swift`, `python`. |
+| `--swift-access-control internal\|public` | Access modifier for Swift types. Defaults to `internal`. Only valid with `--local` or `--db-url`. |
+| `--query-timeout <duration>` | Maximum time allowed for the introspection query. Defaults to `15s`. Only valid with `--local` or `--db-url`. |
+
+## Specifying schemas
+
+By default, only the `public` schema is included. Use `--schema` to add more:
+
+```bash
+# Include public and private schemas
+supabase gen types --project-id abc-def-123 --schema public --schema private
+
+# From a direct URL, include auth and public
+supabase gen types --db-url 'postgresql://...' --schema public --schema auth
+```
+
+## Non-TypeScript output
+
+### Go
+
+```bash
+supabase gen types --linked --lang go > database.gen.go
+```
+
+### Swift
+
+```bash
+# Internal access control (default)
+supabase gen types --local --lang swift --swift-access-control internal > Database.swift
+
+# Public access control
+supabase gen types --local --lang swift --swift-access-control public > Database.swift
+```
+
+### Python
+
+```bash
+supabase gen types --local --lang python > database.py
+```
+
+## What the output looks like
+
+For a `profiles` table with `id`, `username`, and `created_at` columns, the generated TypeScript looks like this:
+
+```typescript
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  public: {
+    Tables: {
+      profiles: {
+        Row: {
+          id: string
+          username: string | null
+          created_at: string
+        }
+        Insert: {
+          id: string
+          username?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          username?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      [_ in never]: never
+    }
+  }
+}
+```
+
+The `Row` type represents a full database row. `Insert` makes all columns with defaults optional. `Update` makes every column optional.
+
+## Automating type generation
+
+Add type generation to your workflow so types stay in sync with schema changes. For example, in a `package.json` script:
+
+```json
+{
+  "scripts": {
+    "db:types": "supabase gen types --local > src/database.types.ts"
+  }
+}
+```
+
+Or in a CI step after running migrations:
+
+```bash
+supabase db push
+supabase gen types --linked > src/database.types.ts
+```

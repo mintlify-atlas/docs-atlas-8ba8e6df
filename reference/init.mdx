@@ -1,0 +1,53 @@
+---
+title: "supabase init"
+description: "Initialize a local Supabase project configuration in the current directory."
+---
+
+Initialize a `supabase/` directory with a `config.toml` file for local development in your current working directory.
+
+```bash
+supabase init [flags]
+```
+
+<Note>
+  You can override the working directory by setting the `SUPABASE_WORKDIR` environment variable or passing the global `--workdir` flag.
+</Note>
+
+## Flags
+
+<ParamField query="--force" type="boolean">
+  Overwrite an existing `supabase/config.toml` file.
+</ParamField>
+
+<ParamField query="--interactive" type="boolean">
+  Enable interactive mode to configure IDE settings (VS Code, IntelliJ). Shorthand: `-i`
+</ParamField>
+
+<ParamField query="--use-orioledb" type="boolean">
+  Use the OrioleDB storage engine for Postgres instead of the default heap engine. Requires `--experimental`.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic usage
+supabase init
+# Finished supabase init.
+```
+
+```bash Initialize from an existing directory
+supabase init --workdir .
+# Finished supabase init.
+```
+
+```bash Force overwrite existing config
+supabase init --force
+# Finished supabase init.
+```
+
+</CodeGroup>
+
+<Tip>
+  The `supabase/` directory can hold more than just `config.toml`. It is also the home for migrations, edge functions, tests, and seed data.
+</Tip>

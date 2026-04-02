@@ -1,0 +1,39 @@
+---
+title: "supabase migration new"
+description: "Create an empty SQL migration file in your local migrations directory."
+---
+
+Creates a new migration file at `supabase/migrations/<timestamp>_<name>.sql`. The `supabase/migrations` directory is created automatically if it does not exist.
+
+```bash
+supabase migration new <migration name> [flags]
+```
+
+<Note>
+  SQL statements can be piped in via stdin. The file will be written with the piped content rather than left empty.
+</Note>
+
+## Flags
+
+This command has no command-specific flags. Global flags such as `--workdir` and `--debug` apply.
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic usage
+supabase migration new schema_test
+# Created new migration at supabase/migrations/20230306095710_schema_test.sql.
+```
+
+```bash With statements piped from stdin
+echo "create schema if not exists test;" | supabase migration new schema_test
+# Created new migration at supabase/migrations/20230306095710_schema_test.sql.
+```
+
+```bash Pipe output from db diff
+supabase db diff | supabase migration new my_changes
+# Created new migration at supabase/migrations/20230306095710_my_changes.sql.
+```
+
+</CodeGroup>

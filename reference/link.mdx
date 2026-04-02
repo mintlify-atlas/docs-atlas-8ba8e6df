@@ -1,0 +1,60 @@
+---
+title: "supabase link"
+description: "Link your local project to a hosted Supabase project."
+---
+
+Link your local development project to a hosted Supabase project. PostgREST configuration is fetched from the platform and validated against your local `config.toml`. Optionally, database settings are validated when you provide a password.
+
+```bash
+supabase link [flags]
+```
+
+<Note>
+  Commands such as `db dump`, `db push`, and `db pull` require the project to be linked first. Your database password is saved in native credentials storage when available.
+</Note>
+
+## Flags
+
+<ParamField body="--project-ref" type="string">
+  The project ref of the Supabase project to link to. Required in non-interactive (CI) environments.
+</ParamField>
+
+<ParamField query="--password" type="string">
+  Password for the remote Postgres database. Shorthand: `-p`. Can also be set via the `SUPABASE_DB_PASSWORD` environment variable.
+</ParamField>
+
+<ParamField query="--skip-pooler" type="boolean">
+  Use a direct database connection instead of the connection pooler.
+</ParamField>
+
+<ParamField query="--dns-resolver" type="string">
+  Resolve domain names using the specified resolver. Accepted values: `native` (default), `https`. Use `https` when a firewall blocks native DNS resolution.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic usage
+supabase link --project-ref ********************
+# Enter your database password (or leave blank to skip): ********
+# Finished supabase link.
+```
+
+```bash Link without database password
+supabase link --project-ref ******************** <<< ""
+# Enter your database password (or leave blank to skip):
+# Finished supabase link.
+```
+
+```bash Link using DNS-over-HTTPS resolver
+supabase link --project-ref ******************** --dns-resolver https
+# Enter your database password (or leave blank to skip):
+# Finished supabase link.
+```
+
+</CodeGroup>
+
+<Tip>
+  In CI environments, avoid interactive password prompts by setting the `SUPABASE_DB_PASSWORD` environment variable before running `supabase link`.
+</Tip>

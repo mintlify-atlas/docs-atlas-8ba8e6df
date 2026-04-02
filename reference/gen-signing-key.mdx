@@ -1,0 +1,47 @@
+---
+title: "supabase gen signing-key"
+description: "Generate a JWT signing key for use with Supabase Auth or the CLI."
+---
+
+Securely generate a private JWT signing key. The key can be used with the Supabase CLI or imported into the Supabase dashboard to enable asymmetric JWT signing.
+
+```bash
+supabase gen signing-key [flags]
+```
+
+Supported algorithms:
+
+- **ES256** — ECDSA with P-256 curve and SHA-256 (recommended)
+- **RS256** — RSA with SHA-256
+
+## Flags
+
+<ParamField query="--algorithm" type="enum">
+  Algorithm to use for key generation. Allowed values: `ES256`, `RS256`. Default: `ES256`
+</ParamField>
+
+<ParamField query="--append" type="boolean">
+  Append the new key to the existing keys file instead of overwriting it. Default: `false`
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Generate an ES256 signing key (default)
+supabase gen signing-key
+```
+
+```bash Generate an RS256 signing key
+supabase gen signing-key --algorithm RS256
+```
+
+```bash Append a new key to the existing keys file
+supabase gen signing-key --append
+```
+
+</CodeGroup>
+
+<Note>
+  Keep your private signing key secure. Anyone with access to the private key can sign arbitrary JWTs that your API will accept.
+</Note>

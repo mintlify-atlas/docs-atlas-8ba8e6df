@@ -1,0 +1,126 @@
+---
+title: 'Seeding data'
+description: 'Populate your local database with test data using seed files.'
+---
+
+Seed files let you load a known set of data into your local database after every reset. This keeps your development environment predictable — the same rows, roles, and test records are always present when you start working.
+
+## Default seed file
+
+By default, the CLI looks for a seed file at `supabase/seed.sql` relative to your project root. This file runs automatically after `supabase db reset` applies all migrations.
+
+A typical seed file inserts rows into tables that your migrations have already created:
+
+```sql
+-- supabase/seed.sql
+
+insert into public.categories (name) values
+  ('Electronics'),
+  ('Clothing'),
+  ('Books');
+
+insert into public.products (name, price, category_id) values
+  ('Laptop', 999.00, 1),
+  ('T-shirt', 19.99, 2),
+  ('PostgreSQL: Up and Running', 39.99, 3);
+```
+
+When you run `supabase db reset`, you will see the seed step in the output:
+
+```bash
+supabase db reset
+```
+
+```
+Resetting database...
+Initializing schema...
+Applying migration 20220810154537_create_employees_table.sql...
+Seeding data supabase/seed.sql...
+Finished supabase db reset on branch main.
+```
+
+## Skip seeding on reset
+
+To reset the database without loading seed data, use the `--no-seed` flag:
+
+```bash
+supabase db reset --no-seed
+```
+
+## Configuring seed files
+
+Seed behavior is controlled in `supabase/config.toml` under the `[db.seed]` section:
+
+```toml
+[db.seed]
+# If enabled, seeds the database after migrations during a db reset.
+enabled = true
+# Specifies an ordered list of seed files to load during db reset.
+# Supports glob patterns relative to supabase directory: "./seeds/*.sql"
+sql_paths = ["./seed.sql"]
+```
+
+**`enabled`** — set to `false` to disable seeding globally without removing your seed files.
+
+**`sql_paths`** — an ordered list of paths or glob patterns, relative to the `supabase/` directory. Files are applied in the order they appear in the list.
+
+### Multiple seed files
+
+Use glob patterns or list individual files to load seed data from multiple files:
+
+```toml
+[db.seed]
+enabled = true
+sql_paths = [
+  "./seeds/categories.sql",
+  "./seeds/products.sql",
+  "./seeds/users.sql"
+]
+```
+
+Or use a glob to pick up all files in a directory:
+
+```toml
+[db.seed]
+enabled = true
+sql_paths = ["./seeds/*.sql"]
+```
+
+<Note>
+  Glob patterns expand in filesystem order (alphabetical on most systems). If your seed files have dependencies — for example, `users.sql` inserts into a table that `schema.sql` creates — use explicit file names in the correct order instead of a glob.
+</Note>
+
+## Including seed data on push
+
+When deploying to a remote database, you can include your seed files alongside migrations using the `--include-seed` flag:
+
+```bash
+supabase db push --include-seed
+```
+
+This runs the seed files configured in `config.toml` after all pending migrations have been applied. Use this for staging environments that need reference data, but be careful with production databases.
+
+## Seeding storage buckets
+
+The `supabase seed buckets` command creates storage buckets declared in your `config.toml` under `[storage.buckets]`:
+
+```bash
+supabase seed buckets
+```
+
+By default this seeds the local database. Use `--linked` to seed the linked project instead.
+
+## Generating seed data from a remote database
+
+You can dump the data from an existing remote database and use it as a seed file:
+
+```bash
+supabase db dump -f supabase/seed.sql --data-only
+```
+
+```
+Dumping data from remote database...
+Dumped schema to supabase/seed.sql.
+```
+
+This creates a SQL file with `INSERT` statements for all rows in the remote database, which you can then load locally by running `supabase db reset`.

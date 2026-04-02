@@ -1,0 +1,59 @@
+---
+title: "supabase bootstrap"
+description: "Scaffold a new Supabase project from an interactive list of community starter templates."
+---
+
+Bootstrap a new Supabase project from a starter template. When run without arguments, an interactive prompt lets you choose a template from the [supabase-community/supabase-samples](https://github.com/supabase-community/supabase-samples) repository. You can also pass a template name directly as an argument.
+
+```bash
+supabase bootstrap [template] [flags]
+```
+
+The command performs the following steps automatically:
+
+1. Downloads the selected starter template (or creates a blank project)
+2. Prompts for login if no access token is present
+3. Creates a new hosted Supabase project
+4. Links the local project and waits for the remote project to become healthy
+5. Pushes local migrations to the remote database
+6. Writes connection parameters to a `.env` file
+
+## Flags
+
+<ParamField query="--password" type="string">
+  Password for the remote Postgres database used during the link step. Shorthand: `-p`. Can also be set via the `SUPABASE_DB_PASSWORD` environment variable.
+</ParamField>
+
+<ParamField query="--workdir" type="string">
+  Path to the directory where the project will be bootstrapped. This is a global flag available on all commands. If not set, the CLI will prompt for a directory interactively.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Interactive template selection
+supabase bootstrap
+# Enter a directory to bootstrap your project (or leave blank to use /current/dir):
+# Which starter template do you want to use?
+#   > nextjs-with-supabase
+#     ...
+```
+
+```bash Specify template directly
+supabase bootstrap nextjs-with-supabase
+```
+
+```bash Bootstrap into a specific directory
+supabase bootstrap --workdir ./my-app
+```
+
+</CodeGroup>
+
+<Note>
+  The `bootstrap` command requires an internet connection to fetch templates from GitHub and to create a hosted project via the Supabase Management API. Run `supabase login` first if you are not already authenticated.
+</Note>
+
+<Tip>
+  After bootstrapping, the CLI prints a suggested command (e.g. `cd my-app && npm run dev`) to start the application locally.
+</Tip>

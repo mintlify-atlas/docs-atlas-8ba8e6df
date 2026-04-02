@@ -1,0 +1,94 @@
+---
+title: "supabase db diff"
+description: "Diff schema changes between your local migrations and a database."
+---
+
+Diffs schema changes made to the local or remote database. By default, compares local migration files against the local database using [migra](https://github.com/djrobstep/migra) in a container.
+
+The shadow database is created by replaying migrations in `supabase/migrations`. The diff output is written to stdout unless `--file` is specified.
+
+```bash
+supabase db diff [flags]
+```
+
+<Info>
+  Requires the local development stack to be running (`supabase start`) when diffing against the local database. Use `--linked` or `--db-url` to diff against a remote or self-hosted database.
+</Info>
+
+<Warning>
+  The diff tool may not capture all schema changes. Known limitations include changes to publications, storage buckets, and views with `security_invoker` attributes.
+</Warning>
+
+## Flags
+
+<ParamField query="--use-migra" type="boolean" default="true">
+  Use migra to generate schema diff. This is the default differ.
+</ParamField>
+
+<ParamField query="--use-pgadmin" type="boolean" default="false">
+  Use pgAdmin to generate schema diff. Mutually exclusive with `--use-migra`, `--use-pg-schema`, and `--use-pg-delta`.
+</ParamField>
+
+<ParamField query="--use-pg-schema" type="boolean" default="false">
+  Use pg-schema-diff to generate schema diff (experimental). May not include all entities such as views and grants. Mutually exclusive with `--use-migra`, `--use-pgadmin`, and `--use-pg-delta`.
+</ParamField>
+
+<ParamField query="--use-pg-delta" type="boolean" default="false">
+  Use pg-delta to generate schema diff (experimental). Mutually exclusive with `--use-migra`, `--use-pgadmin`, and `--use-pg-schema`.
+</ParamField>
+
+<ParamField query="--from" type="string">
+  Diff source: `local`, `linked`, `migrations`, or a Postgres connection URL. Must be set together with `--to`.
+</ParamField>
+
+<ParamField query="--to" type="string">
+  Diff target: `local`, `linked`, `migrations`, or a Postgres connection URL. Must be set together with `--from`.
+</ParamField>
+
+<ParamField query="--output, -o" type="string">
+  Write explicit diff output to a file path.
+</ParamField>
+
+<ParamField query="--db-url" type="string">
+  Diff against the database specified by this connection string (must be percent-encoded). Mutually exclusive with `--linked` and `--local`.
+</ParamField>
+
+<ParamField query="--linked" type="boolean" default="false">
+  Diff local migration files against the linked project. Mutually exclusive with `--db-url` and `--local`.
+</ParamField>
+
+<ParamField query="--local" type="boolean" default="true">
+  Diff local migration files against the local database. Mutually exclusive with `--db-url` and `--linked`.
+</ParamField>
+
+<ParamField query="--file, -f" type="string">
+  Save the schema diff to a new migration file under `supabase/migrations`.
+</ParamField>
+
+<ParamField query="--schema, -s" type="string[]">
+  Comma-separated list of schemas to include in the diff. Default: all schemas.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic usage
+supabase db diff -f my_table
+```
+
+```bash Against linked project
+supabase db diff -f my_table --linked
+```
+
+```bash For a specific schema
+supabase db diff -f my_table --schema auth
+```
+
+```bash Explicit diff between two databases
+supabase db diff \
+  --from postgres://user:pass@localhost:54322/postgres \
+  --to postgres://user:pass@prod-host:5432/postgres
+```
+
+</CodeGroup>

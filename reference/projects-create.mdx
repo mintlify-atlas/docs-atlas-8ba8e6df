@@ -1,0 +1,57 @@
+---
+title: "supabase projects create"
+description: "Create a new Supabase project in your organization."
+---
+
+Create a new Supabase project. In interactive (TTY) mode, the CLI prompts for any missing values. In non-interactive mode (e.g. CI), `--org-id`, `--db-password`, `--region`, and the project name argument are all required.
+
+```bash
+supabase projects create [name] [flags]
+```
+
+## Flags
+
+<ParamField query="--org-id" type="string">
+  The slug of the organization to create the project in. Required in non-interactive mode.
+</ParamField>
+
+<ParamField query="--db-password" type="string">
+  Initial password for the `postgres` database user. Required in non-interactive mode. Can also be set via the `DB_PASSWORD` environment variable.
+</ParamField>
+
+<ParamField query="--region" type="enum">
+  AWS region in which to provision the project. Choose a region close to your users for best performance. Required in non-interactive mode. Example values: `us-east-1`, `us-west-1`, `eu-west-1`, `ap-southeast-1`.
+</ParamField>
+
+<ParamField query="--size" type="enum">
+  Desired compute instance size for the project database. Allowed values: `micro`, `small`, `medium`, `large`, `xlarge`, `2xlarge`, `4xlarge`, `8xlarge`, `12xlarge`, `16xlarge`, `24xlarge`, `48xlarge`, and high-memory / optimized-CPU / optimized-memory variants of the larger sizes.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Create a project non-interactively
+supabase projects create my-project \
+  --org-id cool-green-pqdr0qc \
+  --db-password ******** \
+  --region us-east-1
+```
+
+```bash Create a project with a specific compute size
+supabase projects create my-project \
+  --org-id cool-green-pqdr0qc \
+  --db-password ******** \
+  --region eu-west-1 \
+  --size large
+```
+
+```bash Create a project interactively
+supabase projects create
+```
+
+</CodeGroup>
+
+<Tip>
+  Find your organization ID on the [Supabase dashboard](https://supabase.com/dashboard/org) or by running `supabase orgs list`.
+</Tip>

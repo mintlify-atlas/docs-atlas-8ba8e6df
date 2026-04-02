@@ -1,0 +1,61 @@
+---
+title: "supabase migration list"
+description: "List local and remote migrations side-by-side to identify differences in migration history."
+---
+
+Lists migration history for both the local `supabase/migrations` directory and the remote `supabase_migrations.schema_migrations` table. Only timestamps are compared to identify discrepancies.
+
+```bash
+supabase migration list [flags]
+```
+
+<Note>
+  Your local project must be linked to a remote database via `supabase link` before using `--linked` (the default). For self-hosted databases, use the `--db-url` flag instead. URL strings must be percent-encoded per [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986).
+</Note>
+
+If local and remote migration history are out of sync, use `supabase migration repair` to resolve discrepancies.
+
+## Flags
+
+<ParamField query="--db-url" type="string">
+  Lists migrations of the database specified by the connection string (must be percent-encoded). Mutually exclusive with `--linked` and `--local`.
+</ParamField>
+
+<ParamField query="--linked" type="boolean">
+  Lists migrations applied to the linked project. Default: `true`
+</ParamField>
+
+<ParamField query="--local" type="boolean">
+  Lists migrations applied to the local database. Default: `false`
+</ParamField>
+
+<ParamField query="--password, -p" type="string">
+  Password to your remote Postgres database. Mutually exclusive with `--db-url`.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic usage
+supabase migration list
+#       LOCAL      │     REMOTE     │     TIME (UTC)
+# ─────────────────┼────────────────┼──────────────────────
+#                  │ 20230103054303 │ 2023-01-03 05:43:03
+#                  │ 20230103093141 │ 2023-01-03 09:31:41
+#   20230222032233 │                │ 2023-02-22 03:22:33
+```
+
+```bash Connect to a self-hosted database
+supabase migration list --db-url 'postgres://postgres[:percent_encoded_password]@127.0.0.1[:port]/postgres'
+#       LOCAL      │     REMOTE     │     TIME (UTC)
+# ─────────────────┼────────────────┼──────────────────────
+#   20230103054303 │ 20230103054303 │ 2023-01-03 05:43:03
+#   20230103093141 │ 20230103093141 │ 2023-01-03 09:31:41
+```
+
+```bash List migrations on the local database
+supabase migration list --local
+```
+
+</CodeGroup>

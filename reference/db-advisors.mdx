@@ -1,0 +1,75 @@
+---
+title: "supabase db advisors"
+description: "Check a database for security and performance issues."
+---
+
+Inspects the database for common security and performance issues, including missing Row Level Security (RLS) policies, unindexed foreign keys, exposed `auth.users` data, and more.
+
+```bash
+supabase db advisors [flags]
+```
+
+<Info>
+  Requires the local development stack to be running (`supabase start`) when checking the local database. When using `--linked`, the command requires authentication (`supabase login`).
+</Info>
+
+<Tip>
+  Use `--fail-on` in CI/CD pipelines to fail the build when advisors find issues at or above a given severity level.
+</Tip>
+
+## Flags
+
+<ParamField query="--db-url" type="string">
+  Check the database specified by this connection string (must be percent-encoded). Mutually exclusive with `--linked` and `--local`.
+</ParamField>
+
+<ParamField query="--linked" type="boolean" default="false">
+  Check the linked project for issues. Mutually exclusive with `--db-url` and `--local`.
+</ParamField>
+
+<ParamField query="--local" type="boolean" default="true">
+  Check the local database for issues. Mutually exclusive with `--db-url` and `--linked`.
+</ParamField>
+
+<ParamField query="--type" type="string" default="all">
+  Type of advisors to run. Allowed values: `all`, `security`, `performance`. Default: `all`.
+</ParamField>
+
+<ParamField query="--level" type="string" default="warn">
+  Minimum issue level to display. Allowed values: `info`, `warn`, `error`. Default: `warn`.
+</ParamField>
+
+<ParamField query="--fail-on" type="string" default="none">
+  Issue level at which the command exits with a non-zero status. Allowed values:
+
+  - `none` — always exit zero (default)
+  - `info` — exit non-zero if any info, warn, or error issues are found
+  - `warn` — exit non-zero if any warn or error issues are found
+  - `error` — exit non-zero only if error-level issues are found
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Check local database (all advisors)
+supabase db advisors
+```
+
+```bash Security advisors only
+supabase db advisors --type security
+```
+
+```bash Performance advisors, show all levels
+supabase db advisors --type performance --level info
+```
+
+```bash Check linked project and fail on warnings
+supabase db advisors --linked --fail-on warn
+```
+
+```bash Check a self-hosted database
+supabase db advisors --db-url "postgres://user:pass@127.0.0.1:5432/postgres"
+```
+
+</CodeGroup>

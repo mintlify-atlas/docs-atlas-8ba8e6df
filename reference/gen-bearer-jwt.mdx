@@ -1,0 +1,63 @@
+---
+title: "supabase gen bearer-jwt"
+description: "Generate a Bearer JWT for authenticating requests to the Supabase Data API."
+---
+
+Generate a signed Bearer JWT to use in `Authorization: Bearer <token>` headers when calling the Supabase Data API (PostgREST). This is useful for testing API requests locally or in scripts without needing a full Auth flow.
+
+```bash
+supabase gen bearer-jwt [flags]
+```
+
+## Flags
+
+<ParamField query="--role" type="string">
+  **Required.** Postgres role to embed in the JWT. Common values: `anon`, `authenticated`, `service_role`.
+</ParamField>
+
+<ParamField query="--sub" type="string">
+  User ID to impersonate. Sets the `sub` claim in the JWT. Default: `anonymous`
+</ParamField>
+
+<ParamField query="--exp" type="time">
+  Explicit expiry timestamp for the token in RFC 3339 format (e.g. `2026-01-01T00:00:00Z`). Mutually exclusive in effect with `--valid-for`.
+</ParamField>
+
+<ParamField query="--valid-for" type="duration">
+  Validity duration from the current time (e.g. `1h`, `24h`, `7d`). Ignored when `--exp` is set. Default: `30m`
+</ParamField>
+
+<ParamField query="--payload" type="string">
+  Additional custom claims to include in the JWT, expressed as a JSON object string. Default: `{}`
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Generate an anon token valid for 30 minutes
+supabase gen bearer-jwt --role anon
+```
+
+```bash Generate a service_role token valid for 1 hour
+supabase gen bearer-jwt --role service_role --valid-for 1h
+```
+
+```bash Generate an authenticated token for a specific user
+supabase gen bearer-jwt --role authenticated --sub 550e8400-e29b-41d4-a716-446655440000
+```
+
+```bash Generate a token with custom claims
+supabase gen bearer-jwt --role authenticated \
+  --payload '{"app_metadata": {"plan": "pro"}}'
+```
+
+```bash Generate a token with a fixed expiry time
+supabase gen bearer-jwt --role anon --exp 2026-06-01T00:00:00Z
+```
+
+</CodeGroup>
+
+<Warning>
+  Tokens generated with the `service_role` role bypass Row Level Security. Use them only in trusted server-side contexts and never expose them to clients.
+</Warning>

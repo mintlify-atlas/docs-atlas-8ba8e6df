@@ -1,0 +1,30 @@
+---
+title: "supabase branches list"
+description: "List all preview branches for the linked Supabase project."
+---
+
+List all preview branches associated with the linked Supabase project, including their status and associated project refs.
+
+```bash
+supabase branches list [flags]
+```
+
+## Flags
+
+<ParamField query="--project-ref" type="string">
+  Project ref of the Supabase project. Overrides the project linked via `supabase link`.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash List branches for the linked project
+supabase branches list
+```
+
+```bash List branches for a specific project
+supabase branches list --project-ref abcdefghijklmnopqrst
+```
+
+</CodeGroup>

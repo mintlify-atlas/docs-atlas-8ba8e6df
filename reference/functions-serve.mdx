@@ -1,0 +1,62 @@
+---
+title: "supabase functions serve"
+description: "Serve all Edge Functions locally for development and testing."
+---
+
+Start a local Edge Function server that watches your `supabase/functions/` directory and serves all functions. This command is intended for local development and hot-reloads on file changes.
+
+```bash
+supabase functions serve [flags]
+```
+
+## Flags
+
+<ParamField query="--no-verify-jwt" type="boolean">
+  Disable JWT verification for all locally served functions. Useful during development when you do not want to supply a valid token with every request. Default: `false`
+</ParamField>
+
+<ParamField query="--env-file" type="string">
+  Path to a `.env` file whose variables are injected into the function environment at serve time.
+</ParamField>
+
+<ParamField query="--import-map" type="string">
+  Path to a Deno import map file. Overrides the import map defined in `supabase/config.toml`.
+</ParamField>
+
+<ParamField query="--inspect" type="boolean">
+  Activate the V8 inspector in break-on-first-line mode (`brk`). Alias for `--inspect-mode brk`. Mutually exclusive with `--inspect-mode`.
+</ParamField>
+
+<ParamField query="--inspect-mode" type="enum">
+  Activate the V8 inspector with a specific mode. Allowed values: `run`, `brk`, `wait`. Mutually exclusive with `--inspect`.
+</ParamField>
+
+<ParamField query="--inspect-main" type="boolean">
+  Allow the V8 inspector to attach to the main worker process as well. Must be used together with `--inspect` or `--inspect-mode`. Default: `false`
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Serve all functions
+supabase functions serve
+```
+
+```bash Serve without JWT verification
+supabase functions serve --no-verify-jwt
+```
+
+```bash Serve with a custom env file
+supabase functions serve --env-file ./supabase/.env.local
+```
+
+```bash Serve with inspector for debugging
+supabase functions serve --inspect-mode brk
+```
+
+</CodeGroup>
+
+<Note>
+  By default, the local runtime validates the `Authorization: Bearer <token>` header against your local JWT secret. Pass `--no-verify-jwt` to skip this check during development.
+</Note>

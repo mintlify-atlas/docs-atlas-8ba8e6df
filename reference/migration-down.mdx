@@ -1,0 +1,50 @@
+---
+title: "supabase migration down"
+description: "Reset applied migrations up to the last N versions on a local or linked database."
+---
+
+Resets applied migrations by reverting the last N migration versions on the target database. Defaults to reverting the most recent migration.
+
+```bash
+supabase migration down [flags]
+```
+
+## Flags
+
+<ParamField query="--last" type="uint">
+  Number of migration versions to reset. Default: `1`
+</ParamField>
+
+<ParamField query="--db-url" type="string">
+  Resets applied migrations on the database specified by the connection string (must be percent-encoded). Mutually exclusive with `--linked` and `--local`.
+</ParamField>
+
+<ParamField query="--linked" type="boolean">
+  Resets applied migrations on the linked project. Default: `false`
+</ParamField>
+
+<ParamField query="--local" type="boolean">
+  Resets applied migrations on the local database. Default: `true`
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Reset the most recent migration
+supabase migration down
+```
+
+```bash Reset the last 3 migrations
+supabase migration down --last 3
+```
+
+```bash Reset migrations on the linked project
+supabase migration down --linked
+```
+
+```bash Reset on a self-hosted database
+supabase migration down --db-url 'postgres://postgres[:percent_encoded_password]@127.0.0.1[:port]/postgres'
+```
+
+</CodeGroup>

@@ -1,0 +1,66 @@
+---
+title: "supabase migration squash"
+description: "Squash all local migrations into a single file equivalent to a schema-only dump."
+---
+
+Replaces your migration history with a single file that is equivalent to a schema-only dump of the local database after all existing migrations have been applied. This removes repeated modifications to the same schema objects from your history.
+
+```bash
+supabase migration squash [flags]
+```
+
+<Warning>
+  Squashing rewrites your migration history. All existing migration files (up to the target version) are replaced by a single file. This is a destructive operation — commit or back up your current `supabase/migrations` directory before proceeding, especially on shared or production projects.
+</Warning>
+
+<Note>
+  Data manipulation statements (`INSERT`, `UPDATE`, `DELETE`) are **not** included in the squashed migration. This includes cron jobs, storage buckets, and encrypted secrets in Vault. You will need to re-add them manually in a new migration file after squashing.
+</Note>
+
+## Flags
+
+<ParamField query="--version" type="string">
+  Squash migrations only up to (and including) the specified timestamp version. By default, the latest `<timestamp>_<name>.sql` file is used as the target.
+</ParamField>
+
+<ParamField query="--db-url" type="string">
+  Squashes migrations using the database specified by the connection string (must be percent-encoded). Mutually exclusive with `--linked` and `--local`.
+</ParamField>
+
+<ParamField query="--linked" type="boolean">
+  Squashes the migration history of the linked project. Default: `false`
+</ParamField>
+
+<ParamField query="--local" type="boolean">
+  Squashes the migration history of the local database. Default: `true`
+</ParamField>
+
+<ParamField query="--password, -p" type="string">
+  Password to your remote Postgres database. Mutually exclusive with `--db-url`.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Squash all local migrations
+supabase migration squash
+# Finished supabase migration squash.
+```
+
+```bash Squash up to a specific version
+supabase migration squash --version 20230103093141
+# Finished supabase migration squash.
+```
+
+```bash Squash using the linked project's schema
+supabase migration squash --linked
+# Finished supabase migration squash.
+```
+
+```bash Squash using a self-hosted database
+supabase migration squash --db-url 'postgres://postgres[:percent_encoded_password]@127.0.0.1[:port]/postgres'
+# Finished supabase migration squash.
+```
+
+</CodeGroup>

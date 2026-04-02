@@ -1,0 +1,203 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Supabase CLI",
+  "projectDescription": "A command-line tool to manage Supabase projects locally and in the cloud — including Postgres migrations, Edge Functions, type generation, and storage management.",
+  "theme": "aspen",
+  "primaryColor": "#3abd82",
+  "lightColor": "#346e54",
+  "darkColor": "#1b1c1c",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "guides/introduction",
+              "guides/installation",
+              "guides/quickstart"
+            ]
+          },
+          {
+            "group": "Local Development",
+            "pages": [
+              "guides/local-dev",
+              "guides/configuration",
+              "guides/managing-environments"
+            ]
+          },
+          {
+            "group": "Database Migrations",
+            "pages": [
+              "guides/migrations",
+              "guides/seeding",
+              "guides/declarative-schemas"
+            ]
+          },
+          {
+            "group": "Edge Functions",
+            "pages": [
+              "guides/edge-functions",
+              "guides/deploying-functions"
+            ]
+          },
+          {
+            "group": "Project Management",
+            "pages": [
+              "guides/linking-projects",
+              "guides/branches",
+              "guides/type-generation"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Command Reference",
+        "groups": [
+          {
+            "group": "Quick Start",
+            "pages": [
+              "reference/init",
+              "reference/login",
+              "reference/link",
+              "reference/bootstrap"
+            ]
+          },
+          {
+            "group": "Local Development",
+            "pages": [
+              "reference/start",
+              "reference/stop",
+              "reference/status"
+            ]
+          },
+          {
+            "group": "Database",
+            "pages": [
+              "reference/db-diff",
+              "reference/db-push",
+              "reference/db-pull",
+              "reference/db-reset",
+              "reference/db-dump",
+              "reference/db-lint",
+              "reference/db-query",
+              "reference/db-advisors"
+            ]
+          },
+          {
+            "group": "Migrations",
+            "pages": [
+              "reference/migration-new",
+              "reference/migration-list",
+              "reference/migration-up",
+              "reference/migration-down",
+              "reference/migration-repair",
+              "reference/migration-squash",
+              "reference/migration-fetch"
+            ]
+          },
+          {
+            "group": "Functions & Secrets",
+            "pages": [
+              "reference/functions-new",
+              "reference/functions-serve",
+              "reference/functions-deploy",
+              "reference/functions-list",
+              "reference/functions-delete",
+              "reference/secrets-set",
+              "reference/secrets-list"
+            ]
+          },
+          {
+            "group": "Projects & Branches",
+            "pages": [
+              "reference/projects-create",
+              "reference/projects-list",
+              "reference/branches-create",
+              "reference/branches-list",
+              "reference/inspect-db"
+            ]
+          },
+          {
+            "group": "Code Generation",
+            "pages": [
+              "reference/gen-types",
+              "reference/gen-signing-key",
+              "reference/gen-bearer-jwt"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Run Supabase stack locally with Docker (Postgres, Auth, Storage, Studio, Edge Functions)",
+    "Manage Postgres migrations with diff, push, pull, reset, and squash commands",
+    "Deploy and serve Deno Edge Functions locally and to production",
+    "Generate TypeScript, Go, Swift, and Python types from Postgres schema",
+    "Manage preview branches for isolated development environments",
+    "Inspect database performance: locks, bloat, long-running queries, index stats",
+    "Manage project secrets, SSO providers, and storage buckets via Management API",
+    "Declarative schema management with pg-delta integration"
+  ],
+  "publicApiSurface": [
+    "supabase init",
+    "supabase login",
+    "supabase link",
+    "supabase bootstrap",
+    "supabase start",
+    "supabase stop",
+    "supabase status",
+    "supabase db diff",
+    "supabase db push",
+    "supabase db pull",
+    "supabase db reset",
+    "supabase db dump",
+    "supabase db lint",
+    "supabase db query",
+    "supabase db advisors",
+    "supabase migration new",
+    "supabase migration list",
+    "supabase migration up",
+    "supabase migration down",
+    "supabase migration repair",
+    "supabase migration squash",
+    "supabase migration fetch",
+    "supabase functions new",
+    "supabase functions serve",
+    "supabase functions deploy",
+    "supabase functions list",
+    "supabase functions delete",
+    "supabase functions download",
+    "supabase secrets set",
+    "supabase secrets list",
+    "supabase secrets unset",
+    "supabase gen types",
+    "supabase gen signing-key",
+    "supabase gen bearer-jwt",
+    "supabase projects create",
+    "supabase projects list",
+    "supabase projects api-keys",
+    "supabase projects delete",
+    "supabase branches create",
+    "supabase branches list",
+    "supabase branches get",
+    "supabase branches update",
+    "supabase branches delete",
+    "supabase branches pause",
+    "supabase branches unpause",
+    "supabase inspect db",
+    "supabase storage ls",
+    "supabase storage cp",
+    "supabase storage mv",
+    "supabase storage rm",
+    "supabase config push",
+    "supabase sso add",
+    "supabase sso list",
+    "supabase sso show",
+    "supabase sso update",
+    "supabase sso remove",
+    "supabase test db"
+  ]
+}

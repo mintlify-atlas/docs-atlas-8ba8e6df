@@ -1,0 +1,188 @@
+---
+title: "Local development"
+description: "Run a full Supabase stack on your machine using Docker, including Postgres, Auth, Storage, Realtime, Studio, and more."
+---
+
+The Supabase CLI starts a complete local development environment using Docker. Every service that runs on the Supabase platform is available locally, so you can build and test without touching your production project.
+
+## Services started
+
+| Service | Description |
+|---------|-------------|
+| **Postgres** | The database, exposed on port `54322` by default |
+| **PostgREST** | Auto-generated REST API from your schema |
+| **GoTrue (Auth)** | Authentication and user management |
+| **Realtime** | WebSocket-based database change broadcasting |
+| **Storage** | Object storage with imgproxy for image transformations |
+| **Studio** | Local version of the Supabase dashboard |
+| **Inbucket** | Local email testing server — captures outgoing emails |
+| **Kong** | API gateway that routes requests to internal services |
+| **Edge Runtime** | Runs Supabase Edge Functions locally |
+| **Analytics (Logflare)** | Local log aggregation |
+| **Supavisor** | Connection pooler (optional) |
+
+<Note>
+Docker must be installed and running before you can use `supabase start`. Download Docker Desktop from [docker.com](https://www.docker.com/products/docker-desktop).
+</Note>
+
+## Workflow
+
+<Steps>
+  <Step title="Initialize your project">
+    If you haven't already, create a `supabase/` directory in your project:
+
+    ```bash
+    supabase init
+    ```
+
+    ```
+    Finished supabase init.
+    ```
+
+    This creates `supabase/config.toml` and a `supabase/migrations/` directory.
+  </Step>
+
+  <Step title="Start the local stack">
+    ```bash
+    supabase start
+    ```
+
+    ```
+    Creating custom roles supabase/roles.sql...
+    Applying migration 20220810154536_employee.sql...
+    Seeding data supabase/seed.sql...
+    Started supabase local development setup.
+    ```
+
+    On first run, Docker pulls the required images — this takes a few minutes. Subsequent starts are much faster because the images are cached.
+
+    ### Excluding containers
+
+    Use `--exclude` (or `-x`) to skip containers you don't need. This speeds up startup and reduces resource usage.
+
+    ```bash
+    supabase start -x studio,imgproxy
+    ```
+
+    ```
+    Excluding container: supabase/studio:20221214-4eecc99
+    Excluding container: darthsim/imgproxy:v3.8.0
+    Started supabase local development setup.
+    ```
+
+    Valid container names you can exclude:
+
+    `gotrue`, `realtime`, `storage`, `imgproxy`, `kong`, `mailpit`, `postgrest`, `pgmeta`, `studio`, `edge-runtime`, `logflare`, `vector`, `supavisor`
+
+    ### Ignoring health check failures
+
+    If a service starts but fails its health check, `supabase start` exits with an error by default. Use `--ignore-health-check` to continue anyway:
+
+    ```bash
+    supabase start --ignore-health-check
+    ```
+
+    ```
+    service not healthy: [supabase_storage_cli]
+    Started supabase local development setup.
+    ```
+  </Step>
+
+  <Step title="Check service status and credentials">
+    ```bash
+    supabase status
+    ```
+
+    ```
+    supabase local development setup is running.
+
+             API URL: http://127.0.0.1:54321
+         GraphQL URL: http://127.0.0.1:54321/graphql/v1
+              DB URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          Studio URL: http://127.0.0.1:54323
+        Inbucket URL: http://127.0.0.1:54324
+          JWT secret: super-secret-jwt-token-with-at-least-32-characters-long
+            anon key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+    service_role key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+    ```
+
+    To output values as environment variables (useful for `.env` files):
+
+    ```bash
+    supabase status -o env
+    ```
+
+    ```
+    ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    API_URL="http://127.0.0.1:54321"
+    DB_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+    GRAPHQL_URL="http://127.0.0.1:54321/graphql/v1"
+    INBUCKET_URL="http://127.0.0.1:54324"
+    JWT_SECRET="super-secret-jwt-token-with-at-least-32-characters-long"
+    SERVICE_ROLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    STUDIO_URL="http://127.0.0.1:54323"
+    ```
+
+    You can also rename exported variables to match your app's expected names:
+
+    ```bash
+    supabase status -o env \
+      --override-name auth.anon_key=NEXT_PUBLIC_SUPABASE_ANON_KEY \
+      --override-name auth.service_role_key=SUPABASE_SERVICE_KEY
+    ```
+  </Step>
+
+  <Step title="Stop the local stack">
+    ```bash
+    supabase stop
+    ```
+
+    ```
+    Stopped supabase local development setup.
+    Local data are backed up to docker volume.
+    ```
+
+    By default, `supabase stop` persists your database to a Docker volume so that data survives restarts.
+
+    To wipe all local data (useful for a clean slate):
+
+    ```bash
+    supabase stop --no-backup
+    ```
+
+    ```
+    Stopped supabase local development setup.
+    ```
+
+    <Warning>
+    `--no-backup` permanently deletes all data in your local database. This cannot be undone.
+    </Warning>
+  </Step>
+</Steps>
+
+## Local service URLs
+
+These are the default URLs for each service when running locally. Ports can be changed in `supabase/config.toml`.
+
+| Service | URL |
+|---------|-----|
+| REST API | `http://127.0.0.1:54321` |
+| GraphQL | `http://127.0.0.1:54321/graphql/v1` |
+| Auth | `http://127.0.0.1:54321/auth/v1` |
+| Storage | `http://127.0.0.1:54321/storage/v1` |
+| Database | `postgresql://postgres:postgres@127.0.0.1:54322/postgres` |
+| Studio | `http://127.0.0.1:54323` |
+| Inbucket (email) | `http://127.0.0.1:54324` |
+| Analytics | `http://127.0.0.1:54327` |
+
+## Email testing with Inbucket
+
+Emails triggered by Auth (sign-up confirmations, password resets, magic links) are not delivered to real inboxes during local development. Instead, they are captured by Inbucket and available in the web interface at `http://127.0.0.1:54324`.
+
+<Tip>
+You can configure additional SMTP and POP3 ports for Inbucket in `supabase/config.toml` under `[inbucket]` to support local apps that send or receive email directly.
+</Tip>
+
+## Security notice
+
+All local services bind to `0.0.0.0` (network-accessible, not just localhost). The API keys and JWT secrets are shared defaults — **do not use them in production**. Studio, pg-meta, and analytics have no authentication in the local environment.

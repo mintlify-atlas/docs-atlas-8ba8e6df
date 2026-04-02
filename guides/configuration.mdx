@@ -1,0 +1,499 @@
+---
+title: "Configuration reference"
+description: "Complete reference for the supabase/config.toml file, covering all sections and options for the local development environment."
+---
+
+The `supabase/config.toml` file controls every aspect of your local Supabase environment. It is created automatically by `supabase init` and lives in the `supabase/` directory of your project.
+
+## Environment variable overrides
+
+Any configuration value can be supplied via an environment variable. The CLI uses the `SUPABASE_` prefix and maps flag names by uppercasing and replacing hyphens with underscores. For example:
+
+```bash
+export SUPABASE_DB_PASSWORD=mysecretpassword
+```
+
+Secrets inside `config.toml` should reference environment variables rather than hardcoding values:
+
+```toml
+secret = "env(MY_SECRET_VALUE)"
+```
+
+This syntax reads the value of `MY_SECRET_VALUE` from your shell environment at runtime and is supported for any field typed as `Secret`.
+
+---
+
+## Configuration sections
+
+<AccordionGroup>
+  <Accordion title="[api] — REST API">
+    Controls the PostgREST REST API and Kong gateway.
+
+    ```toml
+    [api]
+    enabled = true
+    # Port to use for the API URL.
+    port = 54321
+    # Schemas to expose in your API. Tables, views and stored procedures in this
+    # schema will get API endpoints. `public` and `graphql_public` are included by default.
+    schemas = ["public", "graphql_public"]
+    # Extra schemas to add to the search_path of every request.
+    extra_search_path = ["public", "extensions"]
+    # The maximum number of rows returned from a view, table, or stored procedure.
+    max_rows = 1000
+    ```
+
+    | Option | Type | Description |
+    |--------|------|-------------|
+    | `enabled` | bool | Enable or disable the REST API. |
+    | `port` | integer | Port the API gateway listens on. Default: `54321`. |
+    | `schemas` | string[] | Schemas whose tables, views, and functions are exposed over the API. |
+    | `extra_search_path` | string[] | Additional schemas added to the Postgres `search_path` for every request. |
+    | `max_rows` | integer | Hard cap on rows returned per request. Protects against runaway queries. Default: `1000`. |
+
+    ### TLS (optional)
+
+    You can enable HTTPS locally using a self-signed certificate:
+
+    ```toml
+    [api.tls]
+    enabled = false
+    # cert_path = "../certs/my-cert.pem"
+    # key_path  = "../certs/my-key.pem"
+    ```
+  </Accordion>
+
+  <Accordion title="[db] — Database">
+    Controls the local Postgres instance and related features.
+
+    ```toml
+    [db]
+    # Port to use for the local database URL.
+    port = 54322
+    # Port used by db diff to initialize the shadow database.
+    shadow_port = 54320
+    # Maximum time to wait for the database health check on startup.
+    health_timeout = "2m"
+    # Must match your remote database's major version.
+    # Run `SHOW server_version;` on the remote to check.
+    major_version = 17
+    ```
+
+    | Option | Type | Description |
+    |--------|------|-------------|
+    | `port` | integer | Port for local Postgres connections. Default: `54322`. |
+    | `shadow_port` | integer | Port for the temporary shadow database used by `supabase db diff`. Default: `54320`. |
+    | `health_timeout` | duration | How long to wait for Postgres to become healthy before aborting. Default: `2m`. |
+    | `major_version` | integer | Postgres major version to use. Must match your remote project. Default: `17`. |
+
+    ### [db.pooler] — Connection pooler (Supavisor)
+
+    ```toml
+    [db.pooler]
+    enabled = false
+    port = 54329
+    # `transaction` or `session`
+    pool_mode = "transaction"
+    default_pool_size = 20
+    max_client_conn = 100
+    ```
+
+    | Option | Type | Description |
+    |--------|------|-------------|
+    | `enabled` | bool | Start the Supavisor connection pooler locally. Default: `false`. |
+    | `port` | integer | Port for pooler connections. Default: `54329`. |
+    | `pool_mode` | string | `transaction` — connection released after each transaction. `session` — connection held for the session lifetime. |
+    | `default_pool_size` | integer | Server connections per user/database pair. Default: `20`. |
+    | `max_client_conn` | integer | Maximum total client connections. Default: `100`. |
+
+    ### [db.migrations]
+
+    ```toml
+    [db.migrations]
+    enabled = true
+    # Ordered list of schema files (glob patterns relative to supabase/).
+    schema_paths = []
+    ```
+
+    ### [db.seed]
+
+    ```toml
+    [db.seed]
+    enabled = true
+    # Ordered list of seed SQL files loaded after migrations during db reset.
+    sql_paths = ["./seed.sql"]
+    ```
+
+    ### [db.settings] — Postgres configuration
+
+    Fine-tune Postgres parameters directly from `config.toml`. All fields are optional; omit a field to leave the Postgres default in place.
+
+    ```toml
+    [db.settings]
+    # effective_cache_size = "4GB"
+    # max_connections = 100
+    # shared_buffers = "128MB"
+    # work_mem = "4MB"
+    # statement_timeout = "0"
+    ```
+
+    Fields map directly to `postgresql.conf` parameter names (in snake_case). Parameters that require a server restart — `max_connections`, `max_worker_processes`, `max_wal_senders`, `max_replication_slots`, `shared_buffers` — take effect after `supabase stop && supabase start`.
+
+    ### [db.network_restrictions]
+
+    ```toml
+    [db.network_restrictions]
+    enabled = false
+    allowed_cidrs   = ["0.0.0.0/0"]
+    allowed_cidrs_v6 = ["::/0"]
+    ```
+
+    ### [db.vault]
+
+    Store secrets in Vault using environment variable substitution:
+
+    ```toml
+    [db.vault]
+    secret_key = "env(SECRET_VALUE)"
+    ```
+  </Accordion>
+
+  <Accordion title="[auth] — Authentication (GoTrue)">
+    Controls the GoTrue authentication service.
+
+    ```toml
+    [auth]
+    enabled = true
+    site_url = "http://127.0.0.1:3000"
+    additional_redirect_urls = ["https://127.0.0.1:3000"]
+    jwt_expiry = 3600
+    enable_refresh_token_rotation = true
+    refresh_token_reuse_interval = 10
+    enable_signup = true
+    enable_anonymous_sign_ins = false
+    enable_manual_linking = false
+    minimum_password_length = 6
+    # password_requirements = ""
+    # Options: "letters_digits", "lower_upper_letters_digits", "lower_upper_letters_digits_symbols"
+    ```
+
+    | Option | Type | Description |
+    |--------|------|-------------|
+    | `site_url` | string | Base URL of your frontend app. Used as an allow-list anchor for redirects and email links. |
+    | `additional_redirect_urls` | string[] | Exact URLs that OAuth providers may redirect to after authentication. |
+    | `jwt_expiry` | integer | Access token lifetime in seconds. Range: 1–604800 (1 week). Default: `3600`. |
+    | `enable_refresh_token_rotation` | bool | Invalidate old refresh tokens on use. Default: `true`. |
+    | `refresh_token_reuse_interval` | integer | Seconds within which a rotated token may still be reused. Requires token rotation. Default: `10`. |
+    | `enable_signup` | bool | Allow new users to register. Default: `true`. |
+    | `enable_anonymous_sign_ins` | bool | Allow unauthenticated sessions. Default: `false`. |
+    | `minimum_password_length` | integer | Reject passwords shorter than this value. Minimum: 6. Default: `6`. |
+    | `password_requirements` | string | Enforce character classes: `letters_digits`, `lower_upper_letters_digits`, or `lower_upper_letters_digits_symbols`. |
+
+    ### [auth.email]
+
+    ```toml
+    [auth.email]
+    enable_signup = true
+    double_confirm_changes = true
+    enable_confirmations = false
+    secure_password_change = false
+    max_frequency = "1s"
+    otp_length = 6
+    otp_expiry = 3600
+    ```
+
+    To use a real SMTP server instead of Inbucket:
+
+    ```toml
+    [auth.email.smtp]
+    enabled = true
+    host = "smtp.sendgrid.net"
+    port = 587
+    user = "apikey"
+    pass = "env(SENDGRID_API_KEY)"
+    admin_email = "admin@example.com"
+    sender_name = "My App"
+    ```
+
+    ### [auth.sms]
+
+    ```toml
+    [auth.sms]
+    enable_signup = false
+    enable_confirmations = false
+    template = "Your code is {{ .Code }}"
+    max_frequency = "5s"
+    ```
+
+    Supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`. Example for Twilio:
+
+    ```toml
+    [auth.sms.twilio]
+    enabled = false
+    account_sid = ""
+    message_service_sid = ""
+    auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
+    ```
+
+    ### [auth.mfa] — Multi-factor authentication
+
+    ```toml
+    [auth.mfa]
+    max_enrolled_factors = 10
+
+    [auth.mfa.totp]
+    enroll_enabled = false
+    verify_enabled = false
+
+    [auth.mfa.phone]
+    enroll_enabled = false
+    verify_enabled = false
+    otp_length = 6
+    max_frequency = "5s"
+    ```
+
+    ### [auth.external] — OAuth providers
+
+    Supported providers: `apple`, `azure`, `bitbucket`, `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`, `twitter`, `x`, `slack`, `spotify`, `workos`, `zoom`.
+
+    ```toml
+    [auth.external.github]
+    enabled = false
+    client_id = ""
+    secret = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET)"
+    redirect_uri = ""
+    ```
+
+    ### [auth.rate_limit]
+
+    ```toml
+    [auth.rate_limit]
+    email_sent = 2           # emails per hour
+    sms_sent = 30            # SMS per hour
+    anonymous_users = 30     # anonymous sign-ins per hour per IP
+    token_refresh = 150      # refreshes per 5-minute window per IP
+    sign_in_sign_ups = 30    # sign-in/sign-up requests per 5-minute window per IP
+    token_verifications = 30 # OTP verifications per 5-minute window per IP
+    web3 = 30                # Web3 logins per 5-minute window per IP
+    ```
+
+    ### [auth.third_party] — Third-party auth providers
+
+    Use an external auth provider alongside Supabase Auth:
+
+    ```toml
+    [auth.third_party.firebase]
+    enabled = false
+    # project_id = "my-firebase-project"
+
+    [auth.third_party.auth0]
+    enabled = false
+    # tenant = "my-auth0-tenant"
+    # tenant_region = "us"
+
+    [auth.third_party.aws_cognito]
+    enabled = false
+    # user_pool_id = "my-user-pool-id"
+    # user_pool_region = "us-east-1"
+
+    [auth.third_party.clerk]
+    enabled = false
+    # domain = "example.clerk.accounts.dev"
+    ```
+  </Accordion>
+
+  <Accordion title="[storage] — Object storage">
+    Controls the Supabase Storage service and imgproxy.
+
+    ```toml
+    [storage]
+    enabled = true
+    # Human-readable file size limit, e.g. "5MB", "500KB", "50MiB".
+    file_size_limit = "50MiB"
+    ```
+
+    | Option | Type | Description |
+    |--------|------|-------------|
+    | `enabled` | bool | Start the Storage service. Default: `true`. |
+    | `file_size_limit` | string | Maximum allowed upload size. Supports units: `B`, `KB`, `MB`, `GB`, `KiB`, `MiB`, `GiB`. Default: `"50MiB"`. |
+
+    ### [storage.image_transformation]
+
+    Image transformation via imgproxy is available on Supabase Pro plans.
+
+    ```toml
+    [storage.image_transformation]
+    enabled = true
+    ```
+
+    ### [storage.s3_protocol]
+
+    Allow S3-compatible clients to connect to local Storage:
+
+    ```toml
+    [storage.s3_protocol]
+    enabled = true
+    ```
+
+    ### [storage.buckets] — Bucket definitions
+
+    Pre-create buckets with specific settings:
+
+    ```toml
+    [storage.buckets.avatars]
+    public = true
+    file_size_limit = "5MiB"
+    allowed_mime_types = ["image/png", "image/jpeg", "image/webp"]
+    objects_path = "./fixtures/avatars"
+    ```
+
+    | Option | Type | Description |
+    |--------|------|-------------|
+    | `public` | bool | Whether the bucket is publicly readable. |
+    | `file_size_limit` | string | Per-bucket file size override. |
+    | `allowed_mime_types` | string[] | Restrict uploads by MIME type. |
+    | `objects_path` | string | Seed the bucket with files from this local path on `supabase start`. |
+  </Accordion>
+
+  <Accordion title="[studio] — Studio dashboard">
+    ```toml
+    [studio]
+    enabled = true
+    port = 54323
+    # External URL the Studio frontend uses to reach the API.
+    api_url = "http://127.0.0.1"
+    # OpenAI key for Supabase AI features inside Studio.
+    openai_api_key = "env(OPENAI_API_KEY)"
+    ```
+
+    | Option | Type | Description |
+    |--------|------|-------------|
+    | `enabled` | bool | Start Studio. Default: `true`. |
+    | `port` | integer | Port for the Studio web interface. Default: `54323`. |
+    | `api_url` | string | URL Studio uses to reach the local API gateway. |
+    | `openai_api_key` | Secret | Optional. Enables AI-assisted SQL editing in Studio. |
+  </Accordion>
+
+  <Accordion title="[inbucket] — Email testing">
+    Inbucket captures all outgoing emails so you can inspect them without needing a real email account.
+
+    ```toml
+    [inbucket]
+    enabled = true
+    # Web interface port.
+    port = 54324
+    # Uncomment to expose SMTP and POP3 for app-level email testing.
+    # smtp_port = 54325
+    # pop3_port = 54326
+    # admin_email = "admin@email.com"
+    # sender_name = "Admin"
+    ```
+
+    | Option | Type | Description |
+    |--------|------|-------------|
+    | `enabled` | bool | Start the Inbucket email testing server. Default: `true`. |
+    | `port` | integer | Port for the Inbucket web UI. Default: `54324`. |
+    | `smtp_port` | integer | Optional SMTP port for apps that send mail directly. |
+    | `pop3_port` | integer | Optional POP3 port for apps that read mail directly. |
+    | `admin_email` | string | Sender address used for system emails. |
+    | `sender_name` | string | Display name used for system emails. |
+  </Accordion>
+
+  <Accordion title="[edge_runtime] — Edge Functions">
+    ```toml
+    [edge_runtime]
+    enabled = true
+    # `per_worker` enables hot reload. `oneshot` disables it.
+    policy = "per_worker"
+    # Chrome DevTools inspector port for debugging.
+    inspector_port = 8083
+    # Deno major version to use.
+    deno_version = 2
+    ```
+
+    | Option | Type | Description |
+    |--------|------|-------------|
+    | `policy` | string | `per_worker` (default) — hot-reloads functions on change. `oneshot` — restarts the worker on every request, useful if hot reload causes issues with symlinks or large repos. |
+    | `inspector_port` | integer | Attach Chrome DevTools to this port for Edge Function debugging. Default: `8083`. |
+    | `deno_version` | integer | Deno major version. Default: `2`. |
+
+    Per-function settings override the global edge runtime defaults:
+
+    ```toml
+    [functions.my-function]
+    enabled = true
+    verify_jwt = true
+    import_map = "./functions/my-function/import_map.json"
+    entrypoint = "./functions/my-function/index.ts"
+    ```
+  </Accordion>
+
+  <Accordion title="[analytics] — Log aggregation (Logflare)">
+    ```toml
+    [analytics]
+    enabled = true
+    port = 54327
+    # `postgres` or `bigquery`
+    backend = "postgres"
+    ```
+
+    | Option | Type | Description |
+    |--------|------|-------------|
+    | `enabled` | bool | Start the Logflare analytics service. Default: `true`. |
+    | `port` | integer | Port for the analytics API. Default: `54327`. |
+    | `backend` | string | Storage backend for logs. Use `postgres` for local development. Use `bigquery` with GCP credentials for production-like setups. |
+
+    For BigQuery backend, provide GCP credentials:
+
+    ```toml
+    [analytics]
+    backend = "bigquery"
+    gcp_project_id = "my-gcp-project"
+    gcp_project_number = "1234567890"
+    gcp_jwt_path = "./gcp-credentials.json"
+    ```
+  </Accordion>
+
+  <Accordion title="[realtime] — Realtime">
+    ```toml
+    [realtime]
+    enabled = true
+    # Bind via IPv4 or IPv6. Default: IPv4.
+    # ip_version = "IPv6"
+    # Maximum HTTP request header length in bytes. Default: 4096.
+    # max_header_length = 4096
+    ```
+
+    | Option | Type | Description |
+    |--------|------|-------------|
+    | `enabled` | bool | Start the Realtime service. Default: `true`. |
+    | `ip_version` | string | Address family to bind: `IPv4` or `IPv6`. |
+    | `max_header_length` | integer | Maximum length in bytes for HTTP request headers. Default: `4096`. |
+  </Accordion>
+
+  <Accordion title="[experimental] — Experimental features">
+    Experimental features may be changed or removed in any release.
+
+    ```toml
+    [experimental]
+    # Use OrioleDB storage engine with S3 backend (requires orioledb_version).
+    orioledb_version = ""
+    s3_host   = "env(S3_HOST)"
+    s3_region = "env(S3_REGION)"
+    s3_access_key = "env(S3_ACCESS_KEY)"
+    s3_secret_key = "env(S3_SECRET_KEY)"
+    ```
+
+    ### [experimental.pgdelta] — Declarative schema management
+
+    ```toml
+    [experimental.pgdelta]
+    # Make pg-delta the active engine for schema diff/sync workflows.
+    enabled = false
+    # Directory under supabase/ where declarative schema files are written.
+    declarative_schema_path = "./declarative"
+    # JSON string for pg-delta SQL formatting options.
+    # format_options = "{\"keywordCase\":\"upper\",\"indent\":2}"
+    ```
+  </Accordion>
+</AccordionGroup>

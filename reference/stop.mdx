@@ -1,0 +1,49 @@
+---
+title: "supabase stop"
+description: "Stop all running local Supabase containers."
+---
+
+Stop the Supabase local development stack. By default, all Docker volumes (and therefore your local database data) are preserved so you can resume where you left off.
+
+```bash
+supabase stop [flags]
+```
+
+## Flags
+
+<ParamField query="--no-backup" type="boolean">
+  Delete all local data volumes after stopping. The next `supabase start` will create a fresh database.
+</ParamField>
+
+<ParamField query="--project-id" type="string">
+  Stop only the containers for the specified local project ID. Mutually exclusive with `--all`.
+</ParamField>
+
+<ParamField query="--all" type="boolean">
+  Stop all local Supabase instances for every project on the machine. Mutually exclusive with `--project-id`.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic usage
+supabase stop
+# Stopped supabase local development setup.
+# Local data are backed up to docker volume.
+```
+
+```bash Stop and delete all local data
+supabase stop --no-backup
+# Stopped supabase local development setup.
+```
+
+```bash Stop all projects on this machine
+supabase stop --all
+```
+
+</CodeGroup>
+
+<Warning>
+  Using `--no-backup` permanently deletes all local database data. Combine with `--all` with extra caution as it will wipe data for every Supabase project on the machine.
+</Warning>

@@ -1,0 +1,57 @@
+---
+title: "supabase start"
+description: "Start all Supabase services locally using Docker."
+---
+
+Start the full Supabase local development stack. All service containers are started by default. Requires a `supabase/config.toml` created by `supabase init`.
+
+```bash
+supabase start [flags]
+```
+
+<Note>
+  At least 7 GB of available RAM is recommended to run all services simultaneously.
+</Note>
+
+## Flags
+
+<ParamField query="--exclude" type="string">
+  Comma-separated list of container names to skip when starting. Can be specified multiple times. Shorthand: `-x`
+
+  Valid container names: `gotrue`, `realtime`, `storage`, `imgproxy`, `kong`, `inbucket`, `postgrest`, `pgmeta`, `studio`, `edge-runtime`, `logflare`, `vector`, `supavisor`
+</ParamField>
+
+<ParamField query="--ignore-health-check" type="boolean">
+  Exit with code `0` even if one or more services fail their health check. Useful when a non-critical service is flaky in your environment.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic usage
+supabase start
+# Creating custom roles supabase/roles.sql...
+# Applying migration 20220810154536_employee.sql...
+# Seeding data supabase/seed.sql...
+# Started supabase local development setup.
+```
+
+```bash Start without Studio and imgproxy
+supabase start -x studio,imgproxy
+# Excluding container: supabase/studio:20221214-4eecc99
+# Excluding container: darthsim/imgproxy:v3.8.0
+# Started supabase local development setup.
+```
+
+```bash Ignore service health checks
+supabase start --ignore-health-check
+# service not healthy: [supabase_storage_cli]
+# Started supabase local development setup.
+```
+
+</CodeGroup>
+
+<Warning>
+  All services bind to `0.0.0.0` (network-accessible, not just localhost). API keys and JWT secrets are shared defaults — do **not** use them in production. Studio, pgMeta, and analytics have no authentication.
+</Warning>

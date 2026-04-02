@@ -1,0 +1,104 @@
+---
+title: "supabase db dump"
+description: "Dump schemas, data, or roles from a database using pg_dump."
+---
+
+Dumps contents from a database by running `pg_dump` in a container. By default, dumps the schema only — excluding data records, custom roles, and Supabase-managed schemas (`auth`, `storage`, extension schemas).
+
+```bash
+supabase db dump [flags]
+```
+
+<Info>
+  Requires your local project to be linked via `supabase link`. For self-hosted databases, pass the connection string using `--db-url`.
+</Info>
+
+<Note>
+  The default dump excludes data and custom roles. Use `--data-only` or `--role-only` to dump those explicitly. These two flags are mutually exclusive.
+</Note>
+
+### Restoring to a new project
+
+When restoring a schema dump to a new project, tables may inherit default privileges from the target database. To preserve the exact privileges from your dump, revoke defaults before restoring:
+
+```sql
+-- Run before restoring your schema
+ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;
+```
+
+## Flags
+
+<ParamField query="--dry-run" type="boolean" default="false">
+  Print the `pg_dump` script that would be executed without running it.
+</ParamField>
+
+<ParamField query="--data-only" type="boolean" default="false">
+  Dump only data records, not schema definitions. Mutually exclusive with `--role-only`.
+</ParamField>
+
+<ParamField query="--use-copy" type="boolean" default="false">
+  Use `COPY` statements instead of `INSERT` statements in the data dump. Requires `--data-only`.
+</ParamField>
+
+<ParamField query="--exclude, -x" type="string[]">
+  Comma-separated list of `schema.table` entries to exclude from the data dump. Requires `--data-only`.
+</ParamField>
+
+<ParamField query="--role-only" type="boolean" default="false">
+  Dump only cluster roles. Mutually exclusive with `--data-only` and `--schema`.
+</ParamField>
+
+<ParamField query="--keep-comments" type="boolean" default="false">
+  Keep commented lines from the `pg_dump` output. Mutually exclusive with `--data-only`.
+</ParamField>
+
+<ParamField query="--file, -f" type="string">
+  File path to write the dump output to. If omitted, output is written to stdout.
+</ParamField>
+
+<ParamField query="--db-url" type="string">
+  Dump from the database specified by this connection string (must be percent-encoded). Mutually exclusive with `--linked` and `--local`.
+</ParamField>
+
+<ParamField query="--linked" type="boolean" default="true">
+  Dump from the linked project. Mutually exclusive with `--db-url` and `--local`.
+</ParamField>
+
+<ParamField query="--local" type="boolean" default="false">
+  Dump from the local database. Mutually exclusive with `--db-url` and `--linked`.
+</ParamField>
+
+<ParamField query="--password, -p" type="string">
+  Password to your remote Postgres database. Can also be set via the `DB_PASSWORD` environment variable.
+</ParamField>
+
+<ParamField query="--schema, -s" type="string[]">
+  Comma-separated list of schemas to include in the dump. Mutually exclusive with `--role-only`.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Dump schema to file
+supabase db dump -f supabase/schema.sql
+```
+
+```bash Dump roles only
+supabase db dump -f supabase/roles.sql --role-only
+```
+
+```bash Dump data only
+supabase db dump -f supabase/seed.sql --data-only
+```
+
+```bash Dump data excluding specific tables
+supabase db dump -f supabase/seed.sql --data-only \
+  --exclude public.audit_logs,public.sessions
+```
+
+```bash Dump a specific schema
+supabase db dump -f supabase/schema.sql --schema public
+```
+
+</CodeGroup>

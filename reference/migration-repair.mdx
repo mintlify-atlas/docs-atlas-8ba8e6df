@@ -1,0 +1,78 @@
+---
+title: "supabase migration repair"
+description: "Repair the remote migration history table by marking specific versions as applied or reverted."
+---
+
+Repairs the migration history table when local files and the remote `supabase_migrations.schema_migrations` table are out of sync. You must specify a `--status` for each version you want to repair.
+
+- `applied` — inserts a new record into the migration history table.
+- `reverted` — deletes an existing record from the migration history table.
+
+```bash
+supabase migration repair [version] ... [flags]
+```
+
+<Note>
+  Use this command when a migration was applied to the database manually (outside the CLI), or when the history table and local files have diverged. Run `supabase migration list` first to identify the discrepancies.
+</Note>
+
+## Flags
+
+<ParamField query="--status" type="applied | reverted" required>
+  The target status to set for the specified migration version(s). Accepts `applied` or `reverted`. **Required.**
+</ParamField>
+
+<ParamField query="--db-url" type="string">
+  Repairs migrations of the database specified by the connection string (must be percent-encoded). Mutually exclusive with `--linked` and `--local`.
+</ParamField>
+
+<ParamField query="--linked" type="boolean">
+  Repairs the migration history of the linked project. Default: `true`
+</ParamField>
+
+<ParamField query="--local" type="boolean">
+  Repairs the migration history of the local database. Default: `false`
+</ParamField>
+
+<ParamField query="--password, -p" type="string">
+  Password to your remote Postgres database. Mutually exclusive with `--db-url`.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Mark a migration as reverted
+supabase migration repair 20230103054303 --status reverted
+# Repaired migration history: 20230103054303 => reverted
+```
+
+```bash Mark a migration as applied
+supabase migration repair 20230222032233 --status applied
+# Repaired migration history: 20230222032233 => applied
+```
+
+```bash Repair multiple versions at once
+supabase migration repair 20230103054303 20230103093141 --status reverted
+```
+
+</CodeGroup>
+
+### Resolving a diverged history
+
+If `supabase migration list` shows entries that exist only on one side, you can restore a clean state by removing the local file and marking the remote entry as reverted:
+
+```bash
+$ supabase migration list
+        LOCAL      │     REMOTE     │     TIME (UTC)
+  ─────────────────┼────────────────┼──────────────────────
+                   │ 20230103054303 │ 2023-01-03 05:43:03
+   20230103054315  │                │ 2023-01-03 05:43:15
+
+$ rm supabase/migrations/20230103054315_remote_commit.sql
+$ supabase migration repair 20230103054303 --status reverted
+# Repaired migration history: 20230103054303 => reverted
+
+$ supabase db pull
+# Schema written to supabase/migrations/20240414044403_remote_schema.sql
+```

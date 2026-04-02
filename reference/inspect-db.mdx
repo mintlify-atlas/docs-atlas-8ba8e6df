@@ -1,0 +1,196 @@
+---
+title: "supabase inspect db"
+description: "Inspect database performance, health, and activity using built-in diagnostic queries."
+---
+
+Run diagnostic queries against a Supabase database to understand performance, identify bottlenecks, and review operational health. By default, `inspect db` targets the linked project. Use `--local` for a local dev database or `--db-url` to target any PostgreSQL instance.
+
+```bash
+supabase inspect db <subcommand> [flags]
+```
+
+## Flags
+
+These flags are available on all `inspect db` subcommands.
+
+<ParamField query="--db-url" type="string">
+  Connection string (percent-encoded) for the database to inspect. Mutually exclusive with `--linked` and `--local`.
+</ParamField>
+
+<ParamField query="--linked" type="boolean">
+  Inspect the linked Supabase project. Default: `true`
+</ParamField>
+
+<ParamField query="--local" type="boolean">
+  Inspect the local development database. Default: `false`
+</ParamField>
+
+## Subcommands
+
+### `db-stats`
+
+Show cache hit rates, total database sizes, and WAL size.
+
+```bash
+supabase inspect db db-stats
+```
+
+---
+
+### `replication-slots`
+
+Show information about replication slots, including their lag and active status.
+
+```bash
+supabase inspect db replication-slots
+```
+
+---
+
+### `locks`
+
+Show queries that are currently holding an exclusive lock on a relation.
+
+```bash
+supabase inspect db locks
+```
+
+---
+
+### `blocking`
+
+Show queries that are holding locks and the queries that are waiting for them to be released.
+
+```bash
+supabase inspect db blocking
+```
+
+---
+
+### `outliers`
+
+Show queries from `pg_stat_statements` ordered by total execution time. Requires the `pg_stat_statements` extension.
+
+```bash
+supabase inspect db outliers
+```
+
+---
+
+### `calls`
+
+Show queries from `pg_stat_statements` ordered by total number of times called. Requires the `pg_stat_statements` extension.
+
+```bash
+supabase inspect db calls
+```
+
+---
+
+### `index-stats`
+
+Show combined index size, usage percentage, scan counts, and which indexes are unused.
+
+```bash
+supabase inspect db index-stats
+```
+
+---
+
+### `long-running-queries`
+
+Show queries that have been running for longer than 5 minutes.
+
+```bash
+supabase inspect db long-running-queries
+```
+
+---
+
+### `bloat`
+
+Estimate space allocated to relations that is filled with dead tuples (table bloat).
+
+```bash
+supabase inspect db bloat
+```
+
+---
+
+### `vacuum-stats`
+
+Show vacuum statistics per table, including last vacuum time and dead tuple count.
+
+```bash
+supabase inspect db vacuum-stats
+```
+
+---
+
+### `table-stats`
+
+Show combined table size, index size, and estimated row count for each table.
+
+```bash
+supabase inspect db table-stats
+```
+
+---
+
+### `traffic-profile`
+
+Show the read/write activity ratio for tables based on block I/O operations.
+
+```bash
+supabase inspect db traffic-profile
+```
+
+---
+
+### `role-stats`
+
+Show information about database roles, including connection limits and active connection counts.
+
+```bash
+supabase inspect db role-stats
+```
+
+---
+
+## `inspect report`
+
+Generate a CSV file for every inspect subcommand at once and write the results to a directory.
+
+```bash
+supabase inspect report [flags]
+```
+
+<ParamField query="--output-dir" type="string">
+  Directory path where CSV files are saved. Default: `.` (current directory)
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Inspect the linked project's database stats
+supabase inspect db db-stats
+```
+
+```bash Inspect the local dev database for long-running queries
+supabase inspect db long-running-queries --local
+```
+
+```bash Target a self-hosted database
+supabase inspect db outliers --db-url 'postgresql://postgres:password@127.0.0.1:5432/postgres'
+```
+
+```bash Generate a full report as CSV files
+supabase inspect report --output-dir ./reports
+```
+
+</CodeGroup>
+
+<Note>
+  The `outliers` and `calls` subcommands require the `pg_stat_statements` extension to be enabled on the target database. Enable it in the Supabase dashboard under **Database → Extensions**.
+</Note>

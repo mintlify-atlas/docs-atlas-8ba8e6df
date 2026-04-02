@@ -1,0 +1,162 @@
+---
+title: 'Installation'
+description: 'Install the Supabase CLI using npm, Homebrew, Scoop, Linux packages, Go modules, or a community-maintained package manager.'
+---
+
+## Install the CLI
+
+<Tabs>
+  <Tab title="npm">
+    Install as a dev dependency in your project. This is the recommended approach for most JavaScript and TypeScript projects because it pins the CLI version alongside your other dependencies.
+
+    ```bash
+    npm install supabase --save-dev
+    ```
+
+    Run commands via `npx`:
+
+    ```bash
+    npx supabase --help
+    ```
+
+    **yarn 4** — Disable the experimental fetch implementation before installing:
+
+    ```bash
+    NODE_OPTIONS=--no-experimental-fetch yarn add supabase
+    ```
+
+    **Bun** — For Bun versions below v1.0.17, add `supabase` as a [trusted dependency](https://bun.sh/guides/install/trusted) before running:
+
+    ```bash
+    bun add -D supabase
+    ```
+  </Tab>
+  <Tab title="macOS">
+    Install via [Homebrew](https://brew.sh):
+
+    ```bash
+    brew install supabase/tap/supabase
+    ```
+
+    Upgrade to the latest version:
+
+    ```bash
+    brew upgrade supabase
+    ```
+
+    To track the beta release channel instead:
+
+    ```bash
+    brew install supabase/tap/supabase-beta
+    brew link --overwrite supabase-beta
+    ```
+  </Tab>
+  <Tab title="Windows">
+    Install via [Scoop](https://scoop.sh):
+
+    ```powershell
+    scoop bucket add supabase https://github.com/supabase/scoop-bucket.git
+    scoop install supabase
+    ```
+
+    Upgrade to the latest version:
+
+    ```powershell
+    scoop update supabase
+    ```
+  </Tab>
+  <Tab title="Linux">
+    **Via Homebrew**
+
+    ```bash
+    brew install supabase/tap/supabase
+    ```
+
+    Upgrade to the latest version:
+
+    ```bash
+    brew upgrade supabase
+    ```
+
+    **Via Linux packages**
+
+    Download the `.apk`, `.deb`, `.rpm`, or `.pkg.tar.zst` file from [GitHub Releases](https://github.com/supabase/cli/releases) and install with the appropriate package manager:
+
+    <CodeGroup>
+
+    ```bash Alpine (.apk)
+    sudo apk add --allow-untrusted <filename>.apk
+    ```
+
+    ```bash Debian / Ubuntu (.deb)
+    sudo dpkg -i <filename>.deb
+    ```
+
+    ```bash Red Hat / Fedora (.rpm)
+    sudo rpm -i <filename>.rpm
+    ```
+
+    ```bash Arch Linux (.pkg.tar.zst)
+    sudo pacman -U <filename>.pkg.tar.zst
+    ```
+
+    </CodeGroup>
+  </Tab>
+  <Tab title="Go">
+    Install directly from source using Go modules (Go 1.22 or later required):
+
+    ```bash
+    go install github.com/supabase/cli@latest
+    ```
+
+    Add a symlink so the binary is available as `supabase` in your `$PATH`:
+
+    ```bash
+    ln -s "$(go env GOPATH)/bin/cli" /usr/bin/supabase
+    ```
+
+    This approach works on any platform supported by Go, including non-standard Linux distributions.
+  </Tab>
+  <Tab title="Community">
+    **pkgx**
+
+    Install in your working directory via [pkgx](https://pkgx.sh/):
+
+    ```bash
+    pkgx install supabase
+    ```
+
+    Package script: [pkgxdev/pantry](https://github.com/pkgxdev/pantry/blob/main/projects/supabase.com/cli/package.yml)
+
+    **Nixpkgs**
+
+    Available in [Nixpkgs](https://nixos.org/). Package script: [NixOS/nixpkgs](https://github.com/NixOS/nixpkgs/blob/master/pkgs/development/tools/supabase-cli/default.nix)
+
+    <Note>Community-maintained packages may lag behind official releases. Check the package source for the current version.</Note>
+  </Tab>
+</Tabs>
+
+## Global flags
+
+These flags are available on every command:
+
+| Flag | Description |
+|---|---|
+| `--yes` | Answer yes to all interactive prompts. |
+| `--debug` | Output debug logs to stderr, including HTTP request traces. |
+| `--workdir <path>` | Path to a Supabase project directory. Defaults to the current directory. |
+| `--experimental` | Enable experimental features. Required for commands marked as experimental. |
+| `--output`, `-o` | Output format for status variables (e.g. `env`, `json`, `toml`, `yaml`). |
+| `--dns-resolver` | Domain name resolver to use. Accepts `native` or `https` (DNS-over-HTTPS). |
+| `--create-ticket` | Report any CLI error to Supabase as a support ticket via Sentry. |
+
+## Automatic upgrade checks
+
+After each command runs, the CLI checks whether a newer version is available. The check is performed at most once every 10 hours and only when a `supabase/` directory is present in the working tree. If a newer version exists, a message is printed to stderr:
+
+```
+A new version of Supabase CLI is available: v2.x.x (currently installed v2.x.x-1)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
+```
+
+No network call is made if the cached version file was written less than 10 hours ago.

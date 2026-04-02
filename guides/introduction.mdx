@@ -1,0 +1,60 @@
+---
+title: 'Introduction'
+description: 'The Supabase CLI lets you run a full Supabase stack locally, manage database migrations, deploy Edge Functions, generate types, and interact with the Management API — all from the terminal.'
+---
+
+The Supabase CLI is the primary tool for working with Supabase projects from the command line. It powers local development with Docker-based service containers, manages schema migrations, deploys Edge Functions, and makes authenticated calls to the [Supabase Management API](https://supabase.com/docs/reference/api/introduction).
+
+## What you can do
+
+- Run the full Supabase stack locally (Postgres, Auth, Storage, Edge Functions, Studio, and more)
+- Manage database migrations and apply them to local and remote databases
+- Create, serve, and deploy Supabase Edge Functions
+- Generate TypeScript types directly from your database schema
+- Interact with Supabase-hosted projects via the Management API
+- Work with preview branches for safe, isolated schema changes
+
+## Command groups
+
+All CLI commands are organized into three groups.
+
+### Quick Start
+
+Commands to bootstrap a new project or get running immediately. The main entry point is `supabase bootstrap`, which guides you through setting up a project from a starter template.
+
+### Local Development
+
+Commands for the day-to-day development loop: starting and stopping the local stack, creating and applying migrations, diffing schemas, running tests, and generating types. These commands operate on the `supabase/` directory in your project.
+
+### Management APIs
+
+Commands that communicate with Supabase-hosted infrastructure. These require you to be logged in (`supabase login`) and typically accept a `--project-ref` flag to target a specific project. They cover organizations, projects, database branches, Edge Functions, secrets, custom domains, SSL enforcement, and more.
+
+## Key features
+
+**Local Supabase stack** — `supabase start` pulls and starts a set of Docker containers that mirror the Supabase cloud services: Postgres, PostgREST, GoTrue (Auth), Realtime, Storage, Edge Runtime, Studio, and Inbucket (local email testing). All service URLs and keys are printed after startup.
+
+**Database migrations** — `supabase migration new` creates timestamped SQL migration files. `supabase db reset` reapplies all migrations from scratch against the local database. `supabase db push` deploys pending migrations to a linked remote project.
+
+**Edge Functions** — `supabase functions new` scaffolds a Deno function. `supabase functions serve` runs functions locally against the live stack. `supabase functions deploy` publishes functions to a linked project.
+
+**Type generation** — `supabase gen types` introspects your database schema and emits TypeScript types, keeping your application code in sync with your data model.
+
+**Preview branches** — create isolated database branches tied to pull requests, letting you validate schema changes before merging.
+
+## Get started
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/guides/installation">
+    Install the CLI using npm, Homebrew, Scoop, or Linux packages.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/guides/quickstart">
+    Initialize a project, start the local stack, and create your first migration.
+  </Card>
+  <Card title="Command Reference" icon="terminal" href="/reference/init">
+    Full reference for every command, flag, and configuration option.
+  </Card>
+  <Card title="Configuration" icon="sliders" href="/guides/configuration">
+    Customize the local stack via `supabase/config.toml`.
+  </Card>
+</CardGroup>

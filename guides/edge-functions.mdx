@@ -1,0 +1,111 @@
+---
+title: "Edge Functions"
+description: "Write and test Deno-based Edge Functions locally using the Supabase CLI."
+---
+
+Edge Functions are server-side TypeScript functions that run on a Deno-compatible runtime close to your users. They are ideal for webhooks, custom API endpoints, data validation, and serving personalized content — without managing a traditional server.
+
+## Creating a function
+
+Use `supabase functions new` to scaffold a new function locally:
+
+```bash
+supabase functions new hello-world
+```
+
+This creates the file `supabase/functions/hello-world/index.ts` with boilerplate code. Edit that file to implement your function logic.
+
+### Minimal example
+
+```typescript
+// supabase/functions/hello-world/index.ts
+Deno.serve(async (req) => {
+  const { name } = await req.json()
+  const data = {
+    message: `Hello ${name}!`,
+  }
+  return new Response(JSON.stringify(data), {
+    headers: { 'Content-Type': 'application/json' },
+  })
+})
+```
+
+Functions receive a standard `Request` object and must return a `Response`. The Deno runtime handles HTTP — no framework is required.
+
+## Serving functions locally
+
+Run all functions locally with:
+
+```bash
+supabase functions serve
+```
+
+This starts a local edge runtime. Each function is available at `http://localhost:54321/functions/v1/<function-name>`.
+
+### Flags
+
+| Flag | Description |
+|---|---|
+| `--env-file <path>` | Load environment variables from a file (e.g. `.env.local`). |
+| `--no-verify-jwt` | Disable JWT verification. Useful when testing without an auth token. |
+| `--import-map <path>` | Use a custom [Deno import map](https://docs.deno.com/runtime/fundamentals/modules/#import-maps). |
+| `--inspect-mode run\|brk\|wait` | Activate the V8 inspector for debugging. |
+| `--inspect-main` | Allow inspecting the main worker (requires `--inspect-mode` or `--inspect`). |
+
+### Inspector modes
+
+The `--inspect-mode` flag enables debugging via the V8 inspector protocol, compatible with Chrome DevTools, VS Code, and IntelliJ IDEA.
+
+| Mode | Behavior |
+|---|---|
+| `run` | Accepts an inspector connection without pausing execution. Useful for long-running functions. |
+| `brk` | Pauses execution at the first line until a debugger is attached. |
+| `wait` | Pauses execution until an inspector session is connected. |
+
+<Note>
+`--inspect-main` can only be used when `--inspect-mode` or `--inspect` is also set.
+</Note>
+
+## Environment variables
+
+### Local development
+
+Pass environment variables to locally served functions using an env file:
+
+```bash
+supabase functions serve --env-file .env.local
+```
+
+Your `.env.local` file should use standard `KEY=VALUE` format:
+
+```bash
+# .env.local
+MY_API_KEY=abc123
+DATABASE_URL=postgresql://localhost:5432/mydb
+```
+
+### Project secrets
+
+For deployed functions, manage secrets using the `supabase secrets` commands. These secrets are securely stored and injected as environment variables at runtime.
+
+```bash
+# Set a secret on the linked project
+supabase secrets set MY_API_KEY=abc123
+
+# Set multiple secrets from a file
+supabase secrets set --env-file .env.prod
+
+# List all secrets set on the project
+supabase secrets list
+```
+
+Secrets are not returned in plaintext by `secrets list` — only their names are shown.
+
+## Runtime configuration
+
+The following settings can be customized in `supabase/config.toml` under the `[edge_runtime]` section:
+
+| Option | Description |
+|---|---|
+| `inspector_port` | Port for the inspector session. Defaults to `8083`. |
+| `policy` | How requests are forwarded to workers. `per_worker` reuses workers across requests; `oneshot` creates a new worker per request (useful for reflecting code changes immediately during debugging). |

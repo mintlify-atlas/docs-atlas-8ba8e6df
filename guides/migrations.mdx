@@ -1,0 +1,290 @@
+---
+title: 'Database migrations'
+description: 'Create, apply, push, and manage schema migrations with the Supabase CLI.'
+---
+
+The Supabase CLI tracks your database schema changes as ordered SQL files called migrations. Each migration file has a timestamp prefix and lives in `supabase/migrations/`. The CLI applies them in order so your local and remote databases stay in sync.
+
+## Core workflow
+
+<Steps>
+  <Step title="Create a migration">
+    Run `supabase migration new` with a descriptive name. The CLI creates a timestamped SQL file in `supabase/migrations/`.
+
+    ```bash
+    supabase migration new schema_test
+    ```
+
+    ```
+    Created new migration at supabase/migrations/20230306095710_schema_test.sql.
+    ```
+
+    You can also pipe SQL directly from another command:
+
+    ```bash
+    echo "create schema if not exists test;" | supabase migration new schema_test
+    ```
+
+    ```
+    Created new migration at supabase/migrations/20230306095710_schema_test.sql.
+    ```
+
+    Open the file and write your SQL — `CREATE TABLE`, `ALTER TABLE`, `CREATE INDEX`, and so on.
+  </Step>
+
+  <Step title="Apply migrations locally">
+    Apply any pending migrations to your local database without doing a full reset:
+
+    ```bash
+    supabase migration up
+    ```
+
+    ```
+    Local database is up to date.
+    ```
+
+    Use `--include-all` to apply migrations not found in the remote history table.
+  </Step>
+
+  <Step title="Check migration status">
+    See which migrations exist locally, which have been applied to the remote database, and when each was applied:
+
+    ```bash
+    supabase migration list
+    ```
+
+    ```
+          LOCAL      │     REMOTE     │     TIME (UTC)
+    ─────────────────┼────────────────┼──────────────────────
+                     │ 20230103054303 │ 2023-01-03 05:43:03
+                     │ 20230103093141 │ 2023-01-03 09:31:41
+      20230222032233 │                │ 2023-02-22 03:22:33
+    ```
+
+    A migration that appears only in `LOCAL` exists on disk but has not been pushed. A migration that appears only in `REMOTE` exists in the history table but has no matching local file.
+  </Step>
+
+  <Step title="Push migrations to the remote database">
+    Apply all pending local migrations to the linked project:
+
+    ```bash
+    supabase db push
+    ```
+
+    ```
+    Linked project is up to date.
+    ```
+
+    On the first push, the CLI creates a `supabase_migrations.schema_migrations` history table in the remote database. Subsequent pushes skip migrations that are already recorded there.
+
+    Use `--dry-run` to preview which migrations would be applied without executing them:
+
+    ```bash
+    supabase db push --dry-run
+    ```
+
+    ```
+    DRY RUN: migrations will *not* be pushed to the database.
+    Would push migration 20230410135622_create_employees_table.sql...
+    Would push migration 20230425064254_my_table.sql...
+    Finished supabase db push.
+    ```
+
+    Additional flags:
+
+    | Flag | Description |
+    |---|---|
+    | `--include-all` | Include migrations not in the remote history table |
+    | `--include-roles` | Include custom roles from `supabase/roles.sql` |
+    | `--include-seed` | Run seed files after pushing migrations |
+    | `--db-url` | Push to a self-hosted database by connection string |
+  </Step>
+
+  <Step title="Pull the remote schema">
+    Capture the current state of a remote database as a local migration file:
+
+    ```bash
+    supabase db pull
+    ```
+
+    ```
+    Connecting to remote database...
+    Schema written to supabase/migrations/20240414044403_remote_schema.sql
+    Update remote migration history table? [Y/n]
+    Repaired migration history: [20240414044403] => applied
+    Finished supabase db pull.
+    The auth and storage schemas are excluded. Run supabase db pull --schema auth,storage again to diff them.
+    ```
+
+    Pass an optional name argument to control the migration file name:
+
+    ```bash
+    supabase db pull initial_schema
+    ```
+
+    Use `--schema auth,storage` to include additional schemas.
+
+    If no entries exist in the remote migration history table, `pg_dump` captures the full remote schema. Otherwise, the command diffs against the remote database — equivalent to `db diff --linked`.
+  </Step>
+</Steps>
+
+## Detecting schema changes with diff
+
+`supabase db diff` compares your local database against a shadow database built from your migration files, and reports any schema changes that are not yet captured in a migration.
+
+<Tabs>
+  <Tab title="Against local database">
+    Save the diff as a new migration file:
+
+    ```bash
+    supabase db diff -f my_table
+    ```
+
+    ```
+    Connecting to local database...
+    Creating shadow database...
+    Applying migration 20230425064254_remote_commit.sql...
+    Diffing schemas: auth,extensions,public,storage
+    Finished supabase db diff on branch main.
+
+    No schema changes found
+    ```
+  </Tab>
+  <Tab title="Against linked project">
+    ```bash
+    supabase db diff -f my_table --linked
+    ```
+
+    ```
+    Connecting to local database...
+    Creating shadow database...
+    Diffing schemas: auth,extensions,public,storage
+    Finished supabase db diff on branch main.
+
+    WARNING: The diff tool is not foolproof, so you may need to manually rearrange and modify the generated migration.
+    Run supabase db reset to verify that the new migration does not generate errors.
+    ```
+  </Tab>
+  <Tab title="Specific schema">
+    ```bash
+    supabase db diff -f my_table --schema auth
+    ```
+
+    ```
+    Connecting to local database...
+    Creating shadow database...
+    Diffing schemas: auth
+    Finished supabase db diff on branch main.
+
+    No schema changes found
+    ```
+  </Tab>
+</Tabs>
+
+**Diff tool options** — the default diff tool is [migra](https://github.com/djrobstep/migra). You can switch tools with these flags:
+
+| Flag | Tool |
+|---|---|
+| `--use-migra` | migra (default) |
+| `--use-pgadmin` | pgAdmin |
+| `--use-pg-schema` | pg-schema-diff (experimental) |
+| `--use-pg-delta` | pg-delta (experimental) |
+
+<Note>
+  The diff command cannot detect all schema changes. Known limitations include changes to publications, storage buckets, and views with `security_invoker` attributes.
+</Note>
+
+## Resetting the local database
+
+`supabase db reset` drops and recreates the local database, then reapplies all migrations from scratch. Use it to verify that your migration files are correct and produce no errors.
+
+```bash
+supabase db reset
+```
+
+```
+Resetting database...
+Initializing schema...
+Applying migration 20220810154537_create_employees_table.sql...
+Seeding data supabase/seed.sql...
+Finished supabase db reset on branch main.
+```
+
+**Reset flags:**
+
+| Flag | Description |
+|---|---|
+| `--no-seed` | Skip running seed files after reset |
+| `--version <timestamp>` | Reset up to a specific migration version |
+| `--last <n>` | Reset the last `n` migration versions |
+
+You can also roll back the last `n` versions without a full reset using `migration down`:
+
+```bash
+supabase migration down --last 2
+```
+
+## Repairing migration history
+
+When the local migration files and the remote history table fall out of sync — for example, after a manual schema change or a botched migration — use `supabase migration repair` to correct the remote history.
+
+```bash
+supabase migration list
+```
+
+```
+      LOCAL      │     REMOTE     │     TIME (UTC)
+─────────────────┼────────────────┼──────────────────────
+                 │ 20230103054303 │ 2023-01-03 05:43:03
+ 20230103054315  │                │ 2023-01-03 05:43:15
+```
+
+Mark a migration as reverted (removes it from the history table):
+
+```bash
+supabase migration repair 20230103054303 --status reverted
+```
+
+```
+Repaired migration history: 20230103054303 => reverted
+```
+
+Mark a migration as applied (inserts a record without running the SQL):
+
+```bash
+supabase migration repair 20230222032233 --status applied
+```
+
+```
+Repaired migration history: 20230222032233 => applied
+```
+
+A full repair walkthrough — delete the stale local file, mark the remote entry as reverted, then pull the correct state — is shown in the [migration repair reference](/reference/migration-repair).
+
+## Squashing migrations
+
+Over time, many small migrations accumulate. `supabase migration squash` collapses them into a single file equivalent to a schema-only dump of the local database.
+
+```bash
+supabase migration squash
+```
+
+To squash only up to a specific version:
+
+```bash
+supabase migration squash --version 20230103093141
+```
+
+<Warning>
+  Data manipulation statements — `INSERT`, `UPDATE`, `DELETE` — are omitted from the squashed migration. Add them back manually in a new migration file after squashing. This includes cron jobs, storage buckets, and vault secrets.
+</Warning>
+
+## Fetching migrations from the remote history table
+
+If you need to download migration records that exist in the remote `supabase_migrations.schema_migrations` table but not locally:
+
+```bash
+supabase migration fetch
+```
+
+This is the inverse of `db push`: it reads the remote history and writes the corresponding migration files locally.

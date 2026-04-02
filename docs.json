@@ -1,122 +1,151 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Supabase CLI",
+  "theme": "aspen",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#3abd82",
+    "light": "#346e54",
+    "dark": "#1b1c1c"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/0f65020b-1cc5-43d9-9165-eb1ddc0d45ae.jpg",
+  "logo": {
+    "light": "https://media.brand.dev/c81ed42c-74ae-48fb-bcd4-feb3d74c2789.svg",
+    "dark": "https://media.brand.dev/c81ed42c-74ae-48fb-bcd4-feb3d74c2789.svg"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/supabase/cli"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/supabase/cli"
+    }
+  },
   "navigation": {
     "tabs": [
       {
         "tab": "Guides",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Getting Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "guides/introduction",
+              "guides/installation",
+              "guides/quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Local Development",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "guides/local-dev",
+              "guides/configuration",
+              "guides/managing-environments"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Database Migrations",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "guides/migrations",
+              "guides/seeding",
+              "guides/declarative-schemas"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Edge Functions",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "guides/edge-functions",
+              "guides/deploying-functions"
+            ]
+          },
+          {
+            "group": "Project Management",
+            "pages": [
+              "guides/linking-projects",
+              "guides/branches",
+              "guides/type-generation"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Command Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Quick Start",
             "pages": [
-              "api-reference/introduction"
+              "reference/init",
+              "reference/login",
+              "reference/link",
+              "reference/bootstrap"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Local Development",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "reference/start",
+              "reference/stop",
+              "reference/status"
+            ]
+          },
+          {
+            "group": "Database",
+            "pages": [
+              "reference/db-diff",
+              "reference/db-push",
+              "reference/db-pull",
+              "reference/db-reset",
+              "reference/db-dump",
+              "reference/db-lint",
+              "reference/db-query",
+              "reference/db-advisors"
+            ]
+          },
+          {
+            "group": "Migrations",
+            "pages": [
+              "reference/migration-new",
+              "reference/migration-list",
+              "reference/migration-up",
+              "reference/migration-down",
+              "reference/migration-repair",
+              "reference/migration-squash",
+              "reference/migration-fetch"
+            ]
+          },
+          {
+            "group": "Functions & Secrets",
+            "pages": [
+              "reference/functions-new",
+              "reference/functions-serve",
+              "reference/functions-deploy",
+              "reference/functions-list",
+              "reference/functions-delete",
+              "reference/secrets-set",
+              "reference/secrets-list"
+            ]
+          },
+          {
+            "group": "Projects & Branches",
+            "pages": [
+              "reference/projects-create",
+              "reference/projects-list",
+              "reference/branches-create",
+              "reference/branches-list",
+              "reference/inspect-db"
+            ]
+          },
+          {
+            "group": "Code Generation",
+            "pages": [
+              "reference/gen-types",
+              "reference/gen-signing-key",
+              "reference/gen-bearer-jwt"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

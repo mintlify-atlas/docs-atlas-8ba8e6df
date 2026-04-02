@@ -1,0 +1,147 @@
+---
+title: 'Declarative schemas'
+description: 'Define your desired database state in SQL files and let the CLI compute the migrations automatically.'
+---
+
+<Warning>
+  Declarative schemas are experimental. All commands require the `--experimental` flag or `[experimental.pgdelta] enabled = true` in `supabase/config.toml`.
+</Warning>
+
+The standard migration workflow requires you to write the SQL that transforms the database from state A to state B. Declarative schemas flip this around: you describe the final state you want, and the CLI computes the migration SQL needed to reach it.
+
+This is useful when you want to:
+
+- Edit a table definition in one place rather than accumulating `ALTER TABLE` statements across many files
+- Let a diff tool catch mistakes — if you forget to add a column to the migration, the sync will detect it
+- Treat your schema files as the source of truth, not your migration history
+
+## How it works
+
+Declarative schema files live in `supabase/declarative/`. Each file contains `CREATE TABLE`, `CREATE INDEX`, `CREATE FUNCTION`, and similar statements that describe the desired state of your schema.
+
+When you run `supabase db schema declarative sync`, the CLI uses [pg-delta](https://github.com/supabase/pg-delta) to:
+
+1. Apply your declarative files to an ephemeral shadow database
+2. Diff the shadow database against your current migration state
+3. Produce a new migration file with the SQL needed to bring the database in line with your declarative files
+4. Optionally apply that migration to your local database
+
+## Enabling declarative mode
+
+Either pass `--experimental` on each command:
+
+```bash
+supabase db schema declarative sync --experimental
+```
+
+Or enable it permanently in `supabase/config.toml`:
+
+```toml
+[experimental.pgdelta]
+enabled = true
+```
+
+## Getting started
+
+### Generate declarative files from an existing project
+
+If you already have migrations, bootstrap your declarative schema from the current database state using `supabase db schema declarative generate`:
+
+```bash
+supabase db schema declarative generate --experimental
+```
+
+The CLI will prompt you to choose a source database (local, linked project, or a custom URL). If you select the local database, it also offers to reset it first so that the generated schema matches your migration files exactly.
+
+The generated SQL files are written to `supabase/declarative/`.
+
+### Sync after editing schema files
+
+Once your declarative files exist, the core workflow is:
+
+<Steps>
+  <Step title="Edit your declarative schema files">
+    Open a file in `supabase/declarative/` and make your changes — add a column, create a new table, add an index. Write the final desired state, not the change.
+  </Step>
+
+  <Step title="Run sync to generate a migration">
+    ```bash
+    supabase db schema declarative sync --experimental
+    ```
+
+    The CLI computes the diff and shows you the generated SQL:
+
+    ```
+    Creating shadow database...
+    Applying declarative schemas via pg-delta...
+    Applied 239 statements in 1 round(s).
+    Enter a name for this migration (press Enter to keep 'declarative_sync'): add_updated_at
+    Created new migration at supabase/migrations/20260317194051_add_updated_at.sql
+    Apply this migration to local database? [Y/n]
+    Connecting to local database...
+    Applying migration 20260317194051_add_updated_at.sql...
+    Migration applied successfully.
+    ```
+
+    If no declarative schema files are found, the CLI offers to generate them first:
+
+    ```
+    No declarative schema found. Generate a new one ? [Y/n]
+    Reset local database to match migrations first? (local data will be lost) [y/N] y
+    Resetting database...
+    ...
+    Declarative schema written to supabase/declarative
+    Finished supabase db schema declarative generate.
+    ```
+  </Step>
+
+  <Step title="Review the generated migration">
+    Open the new file in `supabase/migrations/` and verify the SQL is what you expect. The CLI warns you if the diff contains `DROP` statements:
+
+    ```
+    Found drop statements in schema diff. Please double check if these are expected:
+    ```
+
+    Make any corrections before applying.
+  </Step>
+
+  <Step title="Apply and push">
+    Once satisfied, apply the migration locally (if you declined the prompt) and push to the remote database:
+
+    ```bash
+    supabase migration up
+    supabase db push
+    ```
+  </Step>
+</Steps>
+
+## Command flags
+
+### `supabase db schema declarative sync`
+
+| Flag | Description |
+|---|---|
+| `--experimental` | Required. Enables declarative/pg-delta mode. |
+| `--schema` | Comma-separated list of schemas to include. |
+| `--name` | Name for the generated migration file. |
+| `-f, --file` | File name for the migration (default: `declarative_sync`). |
+| `--apply` | Apply the generated migration to the local database without prompting. |
+| `--no-cache` | Disable catalog cache and force fresh shadow database setup. |
+
+### `supabase db schema declarative generate`
+
+| Flag | Description |
+|---|---|
+| `--experimental` | Required. Enables declarative/pg-delta mode. |
+| `--local` | Generate from the local database. |
+| `--linked` | Generate from the linked project. |
+| `--db-url` | Generate from a custom database connection string. |
+| `--schema` | Comma-separated list of schemas to include. |
+| `--overwrite` | Overwrite existing declarative schema files without confirmation. |
+| `--reset` | Reset the local database before generating. |
+
+## Relationship to migrations
+
+Declarative schemas do not replace the `supabase/migrations/` directory — they work alongside it. The sync command reads your existing migration history to understand the current state, then produces a new migration to bridge the gap to your declarative files.
+
+You continue to use `supabase db push`, `supabase migration list`, and all other migration commands as usual. The declarative files are the authoring surface; the migration files remain the deployment artifact.

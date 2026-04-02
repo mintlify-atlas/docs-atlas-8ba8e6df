@@ -1,0 +1,107 @@
+---
+title: "Preview branches"
+description: "Create isolated Supabase environments for each git branch using preview branching."
+---
+
+Preview branches give each git branch its own isolated Supabase environment — its own database, Auth, Storage, and Edge Functions. This lets you test schema migrations and application changes without affecting production.
+
+<Note>
+Preview branching requires a Pro plan or above. Each branch consumes compute resources for as long as it is active.
+</Note>
+
+## Creating a branch
+
+```bash
+supabase branches create my-feature
+```
+
+If you omit the name, the CLI prompts you to select from existing branches or enter a name.
+
+### Flags
+
+| Flag | Description |
+|---|---|
+| `--region <region>` | Deploy the branch database in a specific AWS region. |
+| `--persistent` | Create a persistent branch. Persistent branches are not automatically deleted when the associated git branch is merged or deleted. |
+| `--with-data` | Clone production data into the branch database. |
+| `--notify-url <url>` | Webhook URL to call when the branch is ready and healthy. |
+
+### Persistent vs. ephemeral branches
+
+By default, branches are **ephemeral** — they are intended to be short-lived and tied to a feature branch's lifecycle. **Persistent** branches remain active until explicitly deleted.
+
+## Listing branches
+
+```bash
+supabase branches list
+```
+
+Displays all preview branches for the linked project, along with their status and project ref.
+
+## Getting branch details
+
+```bash
+supabase branches get my-feature
+```
+
+Returns detailed information about the specified branch, including its status, region, and associated project ref.
+
+## Updating a branch
+
+```bash
+supabase branches update my-feature --name new-name
+```
+
+### Flags
+
+| Flag | Description |
+|---|---|
+| `--name <name>` | Rename the branch. |
+| `--git-branch <branch>` | Change the associated git branch. |
+| `--persistent` | Toggle between ephemeral and persistent. |
+| `--status <status>` | Override the current branch status. See [branch statuses](#branch-statuses) below. |
+| `--notify-url <url>` | Update the webhook URL. |
+
+## Pausing and unpausing
+
+Pause a branch to stop consuming compute without deleting it:
+
+```bash
+supabase branches pause my-feature
+```
+
+Resume a paused branch:
+
+```bash
+supabase branches unpause my-feature
+```
+
+## Deleting a branch
+
+```bash
+supabase branches delete my-feature
+```
+
+Deletes the branch and all its resources. This is irreversible.
+
+## Branch statuses
+
+Branches progress through the following statuses after creation:
+
+| Status | Description |
+|---|---|
+| `RUNNING_MIGRATIONS` | Database migrations are currently being applied. |
+| `MIGRATIONS_PASSED` | All migrations applied successfully. |
+| `MIGRATIONS_FAILED` | One or more migrations failed. Check your migration files for errors. |
+| `FUNCTIONS_DEPLOYED` | Edge Functions have been deployed to the branch. |
+| `FUNCTIONS_FAILED` | Edge Function deployment failed. |
+
+You can filter or override the status using `supabase branches update --status <status>`, which is useful for resetting a branch after fixing a failed migration.
+
+## Project ref flag
+
+All `branches` subcommands accept `--project-ref <ref>` to target a specific project without requiring a linked project:
+
+```bash
+supabase branches list --project-ref abcdefghijklmnop
+```

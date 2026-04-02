@@ -1,0 +1,66 @@
+---
+title: "supabase branches create"
+description: "Create a preview branch for the linked Supabase project."
+---
+
+Create a new preview branch for the linked Supabase project. Preview branches are isolated database environments used for testing migrations and features before merging to production.
+
+```bash
+supabase branches create [name] [flags]
+```
+
+## Flags
+
+<ParamField query="--project-ref" type="string">
+  Project ref of the Supabase project to create the branch in. Overrides the project linked via `supabase link`.
+</ParamField>
+
+<ParamField query="--region" type="string">
+  AWS region in which to deploy the branch database. Defaults to the same region as the parent project.
+</ParamField>
+
+<ParamField query="--size" type="string">
+  Desired compute instance size for the branch database (e.g. `micro`, `small`, `medium`).
+</ParamField>
+
+<ParamField query="--persistent" type="boolean">
+  Create a persistent branch that continues running until explicitly deleted. When omitted, the branch is ephemeral and may be paused automatically. Default: `false`
+</ParamField>
+
+<ParamField query="--with-data" type="boolean">
+  Clone the production database data into the new branch. Default: `false`
+</ParamField>
+
+<ParamField query="--notify-url" type="string">
+  Webhook URL to call when the branch becomes active and healthy.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Create a branch for the linked project
+supabase branches create feature-payments
+```
+
+```bash Create a persistent branch with production data
+supabase branches create staging \
+  --persistent \
+  --with-data
+```
+
+```bash Create a branch in a specific region
+supabase branches create feature-eu \
+  --region eu-west-1
+```
+
+```bash Create a branch with a webhook notification
+supabase branches create feature-payments \
+  --notify-url https://ci.example.com/hooks/branch-ready
+```
+
+</CodeGroup>
+
+<Note>
+  Branches require the preview branching feature to be enabled on your project. Contact Supabase support or visit the dashboard to enable branching.
+</Note>

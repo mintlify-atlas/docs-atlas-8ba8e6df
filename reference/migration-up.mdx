@@ -1,0 +1,51 @@
+---
+title: "supabase migration up"
+description: "Apply all pending migrations to the local or linked database."
+---
+
+Applies pending migration files from `supabase/migrations` to the target database. By default, only migrations not recorded in the remote history table are skipped.
+
+```bash
+supabase migration up [flags]
+```
+
+## Flags
+
+<ParamField query="--include-all" type="boolean">
+  Include all migrations not found in the remote history table, regardless of whether they have been applied before. Default: `false`
+</ParamField>
+
+<ParamField query="--db-url" type="string">
+  Applies migrations to the database specified by the connection string (must be percent-encoded). Mutually exclusive with `--linked` and `--local`.
+</ParamField>
+
+<ParamField query="--linked" type="boolean">
+  Applies pending migrations to the linked project. Default: `false`
+</ParamField>
+
+<ParamField query="--local" type="boolean">
+  Applies pending migrations to the local database. Default: `true`
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Apply pending migrations to the local database
+supabase migration up
+# Local database is up to date.
+```
+
+```bash Apply pending migrations to the linked project
+supabase migration up --linked
+```
+
+```bash Apply to a self-hosted database
+supabase migration up --db-url 'postgres://postgres[:percent_encoded_password]@127.0.0.1[:port]/postgres'
+```
+
+```bash Include all migrations not in remote history
+supabase migration up --include-all
+```
+
+</CodeGroup>

@@ -1,0 +1,77 @@
+---
+title: "supabase gen types"
+description: "Generate type definitions from your Postgres schema for use in your application."
+---
+
+Generate strongly-typed definitions from a Postgres schema. Supports TypeScript, Go, Swift, and Python. Output is written to stdout so you can pipe it directly into a file.
+
+```bash
+supabase gen types [flags]
+```
+
+You must specify exactly one of `--local`, `--linked`, `--project-id`, or `--db-url` to identify the target database.
+
+## Flags
+
+<ParamField query="--local" type="boolean">
+  Generate types from the local development database.
+</ParamField>
+
+<ParamField query="--linked" type="boolean">
+  Generate types from the linked Supabase project.
+</ParamField>
+
+<ParamField query="--db-url" type="string">
+  Generate types from a database specified by its connection string.
+</ParamField>
+
+<ParamField query="--project-id" type="string">
+  Generate types from a project ID without requiring a linked project.
+</ParamField>
+
+<ParamField query="--lang" type="enum">
+  Output language for the generated types. Allowed values: `typescript`, `go`, `swift`, `python`. Default: `typescript`
+</ParamField>
+
+<ParamField query="--schema, -s" type="string[]">
+  Comma-separated list of schemas to include. Can be repeated. Example: `--schema public --schema private`
+</ParamField>
+
+<ParamField query="--swift-access-control" type="enum">
+  Access control modifier for Swift generated types. Allowed values: `internal`, `public`. Default: `internal`. Only valid with `--local` or `--db-url`.
+</ParamField>
+
+<ParamField query="--query-timeout" type="duration">
+  Maximum time allowed for the schema introspection query. Only valid with `--local` or `--db-url`. Default: `15s`
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Generate TypeScript types from the local database
+supabase gen types --local
+```
+
+```bash Generate Go types from the linked project
+supabase gen types --linked --lang=go
+```
+
+```bash Generate types for specific schemas using a project ID
+supabase gen types --project-id abc-def-123 --schema public --schema private
+```
+
+```bash Generate types from a direct database URL
+supabase gen types --db-url 'postgresql://postgres:password@127.0.0.1:5432/postgres' \
+  --schema public --schema auth
+```
+
+```bash Pipe TypeScript types into a file
+supabase gen types --linked > src/database.types.ts
+```
+
+</CodeGroup>
+
+<Tip>
+  Add type generation to your CI pipeline so that `src/database.types.ts` is always up to date with the latest schema changes.
+</Tip>

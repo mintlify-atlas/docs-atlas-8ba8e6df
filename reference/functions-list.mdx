@@ -1,0 +1,30 @@
+---
+title: "supabase functions list"
+description: "List all Edge Functions deployed to the linked Supabase project."
+---
+
+List all Edge Functions that have been deployed to the linked Supabase project.
+
+```bash
+supabase functions list [flags]
+```
+
+## Flags
+
+<ParamField query="--project-ref" type="string">
+  Project ref of the Supabase project. Overrides the project linked via `supabase link`.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash List functions for the linked project
+supabase functions list
+```
+
+```bash List functions for a specific project
+supabase functions list --project-ref abcdefghijklmnopqrst
+```
+
+</CodeGroup>

@@ -1,0 +1,34 @@
+---
+title: "supabase functions new"
+description: "Create a new Edge Function scaffold locally."
+---
+
+Create a new Edge Function by name. The CLI scaffolds a `supabase/functions/<name>/index.ts` file with a minimal Deno handler ready to edit.
+
+```bash
+supabase functions new <name>
+```
+
+## Flags
+
+This command has no flags. The function name is the only required argument.
+
+## Examples
+
+<CodeGroup>
+
+```bash Create a new function
+supabase functions new hello-world
+# Created new Function at supabase/functions/hello-world/index.ts
+```
+
+```bash Create a function with a namespaced name
+supabase functions new send-email
+# Created new Function at supabase/functions/send-email/index.ts
+```
+
+</CodeGroup>
+
+<Tip>
+  After creating a function, serve it locally with `supabase functions serve` and deploy it to your linked project with `supabase functions deploy`.
+</Tip>

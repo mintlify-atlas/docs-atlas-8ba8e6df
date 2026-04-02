@@ -1,0 +1,76 @@
+---
+title: "supabase db pull"
+description: "Pull schema changes from a remote database into a new local migration file."
+---
+
+Pulls schema changes from a remote database and creates a new migration file under `supabase/migrations`. Optionally inserts a row into the remote migration history table to reflect the captured state.
+
+```bash
+supabase db pull [migration name] [flags]
+```
+
+If no migration name is provided, the file is named `remote_schema`.
+
+<Info>
+  Requires your local project to be linked to a remote database via `supabase link`. For self-hosted databases, pass the connection string using `--db-url`. This command requires Docker to be running, as it starts a local Postgres container for diffing.
+</Info>
+
+<Note>
+  If the remote migration history table is empty, `pg_dump` captures the full schema. Otherwise, only schema changes since the last recorded migration are diffed — equivalent to `supabase db diff --linked`.
+</Note>
+
+<Warning>
+  The `auth` and `storage` schemas are excluded by default. Run `supabase db pull --schema auth,storage` to include them.
+</Warning>
+
+## Flags
+
+<ParamField query="--use-pg-delta" type="boolean" default="false">
+  Use pg-delta to produce a declarative pull output instead of the legacy migration SQL format.
+</ParamField>
+
+<ParamField query="--schema, -s" type="string[]">
+  Comma-separated list of schemas to include. Default: all user schemas (excludes `auth` and `storage`).
+</ParamField>
+
+<ParamField query="--db-url" type="string">
+  Pull from the database specified by this connection string (must be percent-encoded). Mutually exclusive with `--linked` and `--local`.
+</ParamField>
+
+<ParamField query="--linked" type="boolean" default="true">
+  Pull from the linked project. Mutually exclusive with `--db-url` and `--local`.
+</ParamField>
+
+<ParamField query="--local" type="boolean" default="false">
+  Pull from the local database. Mutually exclusive with `--db-url` and `--linked`.
+</ParamField>
+
+<ParamField query="--password, -p" type="string">
+  Password to your remote Postgres database. Can also be set via the `DB_PASSWORD` environment variable.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic usage
+supabase db pull
+```
+
+```bash With a custom migration name
+supabase db pull add_profiles_table
+```
+
+```bash From local database (e.g. after editing via Studio)
+supabase db pull --local
+```
+
+```bash Including auth and storage schemas
+supabase db pull --schema auth,storage
+```
+
+```bash From a self-hosted database
+supabase db pull --db-url "postgres://user:pass@127.0.0.1:5432/postgres"
+```
+
+</CodeGroup>

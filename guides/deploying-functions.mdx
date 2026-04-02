@@ -1,0 +1,120 @@
+---
+title: "Deploying Edge Functions"
+description: "Deploy Edge Functions to your Supabase project and manage secrets for production."
+---
+
+After developing and testing functions locally, deploy them to your linked Supabase project using `supabase functions deploy`.
+
+## Deploy workflow
+
+<Steps>
+  <Step title="Log in and link your project">
+    Authenticate with Supabase and link your local project to a remote project:
+
+    ```bash
+    supabase login
+    supabase link --project-ref <project-ref>
+    ```
+
+    See [Linking to a project](/guides/linking-projects) for details.
+  </Step>
+
+  <Step title="Set production secrets">
+    Upload any environment variables your functions depend on:
+
+    ```bash
+    supabase secrets set MY_API_KEY=abc123
+    # or from a file
+    supabase secrets set --env-file .env.prod
+    ```
+  </Step>
+
+  <Step title="Deploy your functions">
+    Deploy a specific function by name, or omit the name to deploy all functions:
+
+    ```bash
+    # Deploy a single function
+    supabase functions deploy hello-world
+
+    # Deploy all functions
+    supabase functions deploy
+    ```
+  </Step>
+</Steps>
+
+## Deploy flags
+
+| Flag | Description |
+|---|---|
+| `--project-ref <ref>` | Target project ref. Overrides the linked project. |
+| `--use-api` | Bundle functions server-side without Docker (recommended for CI). |
+| `--no-verify-jwt` | Disable JWT verification for the deployed function. |
+| `--import-map <path>` | Use a custom Deno import map. |
+| `--jobs N` / `-j N` | Number of parallel deploy jobs. Requires `--use-api`. |
+| `--prune` | Delete functions that exist in the Supabase project but not in the local `supabase/functions` directory. |
+
+<Note>
+JWT verification is enabled by default. Disable it with `--no-verify-jwt` only for functions that are intentionally public, such as webhook receivers that use their own signature verification.
+</Note>
+
+### Deploying without Docker
+
+The `--use-api` flag bundles functions on Supabase's servers instead of locally with Docker. This is the recommended approach for CI/CD pipelines where Docker may not be available:
+
+```bash
+supabase functions deploy --use-api
+```
+
+To speed up deploys in CI, combine `--use-api` with `--jobs` to deploy multiple functions in parallel:
+
+```bash
+supabase functions deploy --use-api --jobs 4
+```
+
+## Listing and managing deployed functions
+
+### List all functions
+
+```bash
+supabase functions list
+```
+
+### Delete a function
+
+This removes the function from the Supabase project. It does **not** delete the local source file.
+
+```bash
+supabase functions delete hello-world
+```
+
+### Download a function
+
+Download the source code for a deployed function:
+
+```bash
+# Download a specific function
+supabase functions download hello-world
+
+# Download all functions
+supabase functions download
+```
+
+## Managing production secrets
+
+Secrets are available to functions as environment variables at runtime. They are stored encrypted and never returned in plaintext.
+
+```bash
+# Set one or more secrets
+supabase secrets set NAME=VALUE OTHER_NAME=OTHER_VALUE
+
+# Set secrets from a .env file
+supabase secrets set --env-file .env.prod
+
+# List secret names (values are not shown)
+supabase secrets list
+
+# Remove a secret
+supabase secrets unset NAME
+```
+
+All `secrets` commands operate on the linked project by default. Use `--project-ref <ref>` on any command to target a specific project without linking.

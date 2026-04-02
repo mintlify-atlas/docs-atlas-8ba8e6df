@@ -1,0 +1,70 @@
+---
+title: "supabase db reset"
+description: "Reset a database to a clean state by replaying all local migrations."
+---
+
+Resets a database by recreating it from scratch and replaying all migrations in `supabase/migrations`. If seed data is configured, it is applied after migrations. Any schema changes or data added outside of migrations will be discarded.
+
+```bash
+supabase db reset [flags]
+```
+
+<Info>
+  Requires the local development stack to be running (`supabase start`) when resetting the local database. Use `--linked` or `--db-url` for remote and self-hosted databases.
+</Info>
+
+<Warning>
+  When using `--linked` or `--db-url`, reset drops all user-created entities in the remote database. Postgres roles (created via the dashboard or `supabase/roles.sql`) are cluster-level and will **not** be deleted.
+</Warning>
+
+## Flags
+
+<ParamField query="--db-url" type="string">
+  Reset the database specified by this connection string (must be percent-encoded). Mutually exclusive with `--linked` and `--local`.
+</ParamField>
+
+<ParamField query="--linked" type="boolean" default="false">
+  Reset the linked project with local migrations. Mutually exclusive with `--db-url` and `--local`.
+</ParamField>
+
+<ParamField query="--local" type="boolean" default="true">
+  Reset the local database with local migrations. Mutually exclusive with `--db-url` and `--linked`.
+</ParamField>
+
+<ParamField query="--no-seed" type="boolean" default="false">
+  Skip running the seed script after reset.
+</ParamField>
+
+<ParamField query="--version" type="string">
+  Reset up to a specific migration version (timestamp). Migrations after this version will not be applied. Mutually exclusive with `--last`.
+</ParamField>
+
+<ParamField query="--last" type="uint">
+  Reset up to the last N migration versions. Mutually exclusive with `--version`.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic usage
+supabase db reset
+```
+
+```bash Reset without seeding
+supabase db reset --no-seed
+```
+
+```bash Reset up to a specific version
+supabase db reset --version 20230410135622
+```
+
+```bash Reset only the last 2 migrations
+supabase db reset --last 2
+```
+
+```bash Reset a remote (linked) database
+supabase db reset --linked
+```
+
+</CodeGroup>

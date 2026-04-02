@@ -1,97 +1,84 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Supabase CLI"
+description: "Manage Postgres migrations, run Supabase locally, deploy Edge Functions, and generate types from your database schema."
 ---
 
-## Setting up
+The Supabase CLI brings the full Supabase stack to your terminal. Run a local development environment with a single command, manage database migrations, deploy Edge Functions, and interact with your hosted Supabase projects — all from the command line.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/guides/installation">
+    Install the CLI via npm, Homebrew, Scoop, or Linux packages
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="rocket" href="/guides/quickstart">
+    Set up a local Supabase environment in minutes
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Database Migrations" icon="database" href="/guides/migrations">
+    Create, apply, and manage Postgres schema migrations
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Edge Functions" icon="bolt" href="/guides/edge-functions">
+    Develop and deploy Deno-based serverless functions
   </Card>
-</Columns>
+  <Card title="Type Generation" icon="code" href="/guides/type-generation">
+    Generate TypeScript, Go, Swift, and Python types from your schema
+  </Card>
+  <Card title="Command Reference" icon="terminal" href="/reference/init">
+    Full reference for every CLI command and flag
+  </Card>
+</CardGroup>
 
-## Create beautiful pages
+## What you can do
 
-Everything you need to create world-class documentation.
+<CardGroup cols={2}>
+  <Card title="Local development" icon="laptop" href="/guides/local-dev">
+    Spin up the full Supabase stack locally using Docker — Postgres, Auth, Storage, Studio, and Edge Functions
+  </Card>
+  <Card title="Preview branches" icon="code-branch" href="/guides/branches">
+    Create isolated preview environments that mirror your production database schema
+  </Card>
+  <Card title="Database inspection" icon="magnifying-glass" href="/reference/inspect-db">
+    Detect locks, bloat, slow queries, and index inefficiencies in your database
+  </Card>
+  <Card title="Project management" icon="gear" href="/guides/linking-projects">
+    Link local projects to hosted Supabase instances and push configuration changes
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Get started in 3 steps
 
-## Need inspiration?
+<Steps>
+  <Step title="Install the CLI">
+    Install via npm (works on macOS, Linux, and Windows):
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+    ```bash
+    npm install supabase --save-dev
+    ```
+
+    Or use Homebrew on macOS/Linux:
+
+    ```bash
+    brew install supabase/tap/supabase
+    ```
+  </Step>
+  <Step title="Initialize your project">
+    Create the Supabase configuration directory in your project:
+
+    ```bash
+    supabase init
+    ```
+
+    This creates a `supabase/` directory with a `config.toml` file.
+  </Step>
+  <Step title="Start local development">
+    Start the full Supabase stack locally:
+
+    ```bash
+    supabase start
+    ```
+
+    Your local API, database, and Studio will be available with connection details printed to your terminal.
+  </Step>
+</Steps>
+
+<Tip>
+  Use `supabase bootstrap` to interactively create a new project from a starter template.
+</Tip>

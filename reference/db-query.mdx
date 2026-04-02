@@ -1,0 +1,66 @@
+---
+title: "supabase db query"
+description: "Execute a SQL query against a local or linked database."
+---
+
+Executes a SQL query against the local or linked database. SQL can be provided as a positional argument, read from a file with `--file`, or piped from stdin.
+
+```bash
+supabase db query [sql] [flags]
+```
+
+<Note>
+  When an AI coding agent is detected (auto-detected via environment, or set explicitly with `--agent=yes`), the output format defaults to `json` with an untrusted data warning envelope. When used interactively by a human, the output format defaults to `table`.
+</Note>
+
+<Info>
+  Requires the local development stack to be running (`supabase start`) when querying the local database. When using `--linked`, queries are routed through the Supabase Management API and require authentication (`supabase login`).
+</Info>
+
+## Flags
+
+<ParamField query="--db-url" type="string">
+  Query the database specified by this connection string (must be percent-encoded). Mutually exclusive with `--linked` and `--local`.
+</ParamField>
+
+<ParamField query="--linked" type="boolean" default="false">
+  Query the linked project's database via the Management API. Requires `supabase login`. Mutually exclusive with `--db-url` and `--local`.
+</ParamField>
+
+<ParamField query="--local" type="boolean" default="true">
+  Query the local database. Mutually exclusive with `--db-url` and `--linked`.
+</ParamField>
+
+<ParamField query="--file, -f" type="string">
+  Path to a SQL file to execute. Mutually exclusive with providing SQL as a positional argument.
+</ParamField>
+
+<ParamField query="--output, -o" type="string" default="table">
+  Output format for query results. Allowed values: `table`, `json`, `csv`. Defaults to `json` when agent mode is detected, `table` otherwise.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Inline SQL query
+supabase db query "select id, email from auth.users limit 10"
+```
+
+```bash Execute a SQL file
+supabase db query --file ./scripts/report.sql
+```
+
+```bash Pipe SQL from stdin
+echo "select count(*) from public.orders" | supabase db query
+```
+
+```bash Query linked project as JSON
+supabase db query --linked --output json "select * from public.products"
+```
+
+```bash Query local database as CSV
+supabase db query --output csv "select * from public.events"
+```
+
+</CodeGroup>

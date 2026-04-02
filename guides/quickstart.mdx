@@ -1,0 +1,170 @@
+---
+title: 'Quickstart'
+description: 'Initialize a Supabase project, start the full local stack, create a database migration, and stop the environment when you are done.'
+---
+
+This guide takes you from a fresh directory to a running local Supabase environment with a migration applied.
+
+<Note>
+  `supabase start` requires [Docker](https://docs.docker.com/get-docker/) to be installed and running on your machine.
+</Note>
+
+<Steps>
+  <Step title="Install the CLI">
+    Install the Supabase CLI as a dev dependency in your project:
+
+    ```bash
+    npm install supabase --save-dev
+    ```
+
+    See the [installation guide](/guides/installation) for Homebrew, Scoop, Linux packages, and other options.
+  </Step>
+
+  <Step title="Initialize a project">
+    Run `supabase init` in your project root. This creates a `supabase/` directory containing a `config.toml` file where you configure the local stack.
+
+    ```bash
+    npx supabase init
+    ```
+
+    ```
+    Finished supabase init.
+    ```
+
+    The generated directory structure looks like this:
+
+    ```
+    supabase/
+    ├── config.toml        # Local stack configuration
+    ├── migrations/        # SQL migration files
+    └── seed.sql           # Optional seed data (created on first use)
+    ```
+
+    <Tip>
+      Pass `--workdir <path>` to initialize in a specific directory, or `--force` to overwrite an existing `config.toml`.
+    </Tip>
+  </Step>
+
+  <Step title="Start the local stack">
+    Start all Supabase service containers:
+
+    ```bash
+    npx supabase start
+    ```
+
+    On first run, Docker pulls the required images. Subsequent starts are faster because the images are cached locally.
+
+    ```
+    Creating custom roles supabase/roles.sql...
+    Applying migration 20220810154536_employee.sql...
+    Seeding data supabase/seed.sql...
+    Started supabase local development setup.
+    ```
+
+    After startup, check the running service URLs and credentials with `supabase status`:
+
+    ```bash
+    npx supabase status
+    ```
+
+    ```
+    supabase local development setup is running.
+
+             API URL: http://127.0.0.1:54321
+         GraphQL URL: http://127.0.0.1:54321/graphql/v1
+              DB URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          Studio URL: http://127.0.0.1:54323
+        Inbucket URL: http://127.0.0.1:54324
+          JWT secret: super-secret-jwt-token-with-at-least-32-characters-long
+            anon key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+    service_role key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU
+    ```
+
+    Use the `anon key` and `API URL` when initializing a Supabase client in your application. The `service_role key` has full database access and should never be exposed in client-side code.
+  </Step>
+
+  <Step title="Open Supabase Studio">
+    Navigate to [http://127.0.0.1:54323](http://127.0.0.1:54323) in your browser. Studio is a full-featured database GUI that lets you browse tables, run SQL queries, manage auth users, inspect storage buckets, and more — all against your local stack.
+  </Step>
+
+  <Step title="Create a migration">
+    Create a new migration file with a descriptive name:
+
+    ```bash
+    npx supabase migration new create_employees_table
+    ```
+
+    ```
+    Created new migration at supabase/migrations/20230306095710_create_employees_table.sql.
+    ```
+
+    The file name is prefixed with the current UTC timestamp, which determines migration order. Open the generated file and write your SQL:
+
+    ```sql
+    create table employees (
+      id bigint primary key generated always as identity,
+      name text not null,
+      email text unique not null,
+      created_at timestamptz not null default now()
+    );
+    ```
+  </Step>
+
+  <Step title="Apply migrations">
+    Reset the local database to apply all migrations from scratch:
+
+    ```bash
+    npx supabase db reset
+    ```
+
+    ```
+    Resetting database...
+    Initializing schema...
+    Applying migration 20230306095710_create_employees_table.sql...
+    Seeding data supabase/seed.sql...
+    Finished supabase db reset on branch main.
+    ```
+
+    `db reset` drops and recreates the local database, then runs every file in `supabase/migrations/` in timestamp order and applies `supabase/seed.sql` if it exists. Use this command whenever you add or modify migrations during development.
+
+    <Warning>
+      `supabase db reset` destroys all local data. It is intended for development only and should not be run against a production database.
+    </Warning>
+  </Step>
+
+  <Step title="Stop the local stack">
+    When you are done, stop all running containers. Local data is backed up to a Docker volume by default:
+
+    ```bash
+    npx supabase stop
+    ```
+
+    ```
+    Stopped supabase local development setup.
+    Local data are backed up to docker volume.
+    ```
+
+    To stop and discard all local data:
+
+    ```bash
+    npx supabase stop --no-backup
+    ```
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Deploy migrations" icon="cloud-arrow-up" href="/reference/db-push">
+    Use `supabase db push` to apply local migrations to a linked remote project.
+  </Card>
+  <Card title="Edge Functions" icon="bolt" href="/guides/edge-functions">
+    Scaffold, serve, and deploy serverless Deno functions.
+  </Card>
+  <Card title="Type generation" icon="code" href="/guides/type-generation">
+    Generate TypeScript types from your database schema with `supabase gen types`.
+  </Card>
+  <Card title="Configuration reference" icon="sliders" href="/guides/configuration">
+    Customize ports, service versions, and features in `supabase/config.toml`.
+  </Card>
+</CardGroup>

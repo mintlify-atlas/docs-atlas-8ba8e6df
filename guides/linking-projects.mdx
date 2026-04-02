@@ -1,0 +1,95 @@
+---
+title: "Linking to a project"
+description: "Authenticate the Supabase CLI and connect your local project to a hosted Supabase project."
+---
+
+Management API commands — such as deploying functions, managing secrets, and pushing config — require the CLI to know which Supabase project to target. This is done by logging in and then linking your local directory to a project.
+
+## Authenticate with Supabase
+
+```bash
+supabase login
+```
+
+This opens your browser to the [Supabase dashboard](https://supabase.com/dashboard/account/tokens), where you can generate a personal access token. Once you paste the token back into the CLI (or it is read from the browser flow), it is stored securely in your system's native credentials storage. If native storage is not available, the token is written to `~/.supabase/access-token`.
+
+### Flags
+
+| Flag | Description |
+|---|---|
+| `--token <token>` | Provide an access token directly instead of using the browser flow. |
+| `--name <name>` | Name used to identify this token in your dashboard settings. |
+| `--no-browser` | Skip opening the browser automatically. |
+
+### CI environments
+
+In non-interactive environments, skip `supabase login` entirely and set the `SUPABASE_ACCESS_TOKEN` environment variable instead:
+
+```bash
+export SUPABASE_ACCESS_TOKEN=your-access-token
+```
+
+## Find your project ref
+
+Your project ref is visible in the Supabase dashboard URL:
+
+```
+https://supabase.com/dashboard/project/<project-ref>
+```
+
+You can also retrieve it by listing your projects:
+
+```bash
+supabase projects list
+```
+
+## Link a local project
+
+From inside your project directory, run:
+
+```bash
+supabase link --project-ref <project-ref>
+```
+
+The CLI fetches your project's PostgREST configuration and validates it against your local `supabase/config.toml`. You will be prompted for your database password to validate database settings.
+
+The project ref is saved to `.supabase/project-ref` in your working directory. Subsequent commands that require a project ref read from this file automatically.
+
+### Flags
+
+| Flag | Description |
+|---|---|
+| `--project-ref <ref>` | The ref of the project to link to. |
+| `--password` / `-p` | Your remote Postgres database password. |
+| `--skip-pooler` | Use a direct connection instead of the connection pooler. |
+
+### Skip the database password prompt
+
+To avoid the password prompt in CI, set the `SUPABASE_DB_PASSWORD` environment variable:
+
+```bash
+export SUPABASE_DB_PASSWORD=your-db-password
+supabase link --project-ref <project-ref>
+```
+
+You can also press **Enter** at the password prompt to skip database validation.
+
+## Unlink a project
+
+Remove the link between your local directory and the remote project:
+
+```bash
+supabase unlink
+```
+
+This deletes `.supabase/project-ref` from your working directory.
+
+## Push local config to the project
+
+After linking, you can push your local `supabase/config.toml` settings to the remote project:
+
+```bash
+supabase config push
+```
+
+This is useful for keeping your remote project's configuration in sync with your local setup, especially after making changes to Auth providers, storage settings, or other service configuration.

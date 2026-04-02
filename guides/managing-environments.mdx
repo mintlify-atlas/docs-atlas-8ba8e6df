@@ -1,0 +1,218 @@
+---
+title: "Managing environments"
+description: "Switch between local and remote Supabase databases, link projects, manage profiles, and use environment variable overrides."
+---
+
+The Supabase CLI supports three database targets: your local Docker stack, a linked remote project, and an arbitrary connection string. Most commands accept flags that let you select the target without changing any configuration files.
+
+## Database targets
+
+<Tabs>
+  <Tab title="Local">
+    The `--local` flag connects to the Postgres instance started by `supabase start` (default port `54322`).
+
+    ```bash
+    supabase db push --local
+    supabase migration list --local
+    supabase db reset
+    ```
+
+    <Note>
+    Commands that operate exclusively on the local database (such as `supabase db reset`) do not require `--local` — it is implied.
+    </Note>
+  </Tab>
+  <Tab title="Linked (remote)">
+    The `--linked` flag connects to the remote project you linked with `supabase link`. Credentials are read from the `.supabase/` directory created during linking.
+
+    ```bash
+    supabase db push --linked
+    supabase migration list --linked
+    supabase db diff --linked
+    ```
+  </Tab>
+  <Tab title="Direct connection">
+    The `--db-url` flag accepts any Postgres connection string, including self-hosted or external databases.
+
+    ```bash
+    supabase migration list \
+      --db-url 'postgres://postgres:password@127.0.0.1:5432/postgres'
+
+    supabase db push \
+      --db-url "postgres://user:pass@db.example.com:6432/mydb"
+    ```
+
+    <Tip>
+    Percent-encode special characters in passwords. For example, `p@ss` becomes `p%40ss`.
+    </Tip>
+  </Tab>
+</Tabs>
+
+## Linking to a remote project
+
+Linking stores your project reference and database credentials locally so that `--linked` commands know which remote to target.
+
+<Steps>
+  <Step title="Find your project reference">
+    Your project ref is the identifier in your Supabase dashboard URL:
+    `https://supabase.com/dashboard/project/<project-ref>`
+  </Step>
+  <Step title="Run supabase link">
+    ```bash
+    supabase link --project-ref <project-ref>
+    ```
+
+    ```
+    Enter your database password (or leave blank to skip): ********
+    Finished supabase link.
+    ```
+
+    To skip the password prompt (for example in CI):
+
+    ```bash
+    supabase link --project-ref <project-ref> <<< ""
+    ```
+
+    ```
+    Enter your database password (or leave blank to skip):
+    Finished supabase link.
+    ```
+
+    You can also set the password via environment variable:
+
+    ```bash
+    export SUPABASE_DB_PASSWORD=mysecretpassword
+    supabase link --project-ref <project-ref>
+    ```
+  </Step>
+</Steps>
+
+## Profiles
+
+A profile determines which Supabase API host the CLI talks to. This is useful when working with self-hosted Supabase instances or non-default API endpoints.
+
+```bash
+supabase --profile my-selfhosted-instance db push --linked
+```
+
+The default profile name is `supabase` and points to `api.supabase.com`. Profiles are configured in `~/.supabase/profiles.toml`.
+
+<Note>
+Run `supabase login --profile <name>` to authenticate and create a named profile for an alternate API host.
+</Note>
+
+## DNS resolver
+
+When linking to projects or connecting to remote databases, the CLI resolves hostnames using the system's default DNS by default. If your network blocks standard DNS lookups, you can use DNS-over-HTTPS instead:
+
+```bash
+supabase link --project-ref <project-ref> --dns-resolver https
+```
+
+```
+Enter your database password (or leave blank to skip):
+Finished supabase link.
+```
+
+The `--dns-resolver` flag is available on all commands that establish remote connections.
+
+## Working directory
+
+By default, the CLI looks for `supabase/config.toml` in the current directory. Use `--workdir` to point at a different project directory without changing your shell's working directory:
+
+```bash
+supabase start --workdir ./my-app
+supabase db push --workdir /path/to/project
+```
+
+You can also set this via environment variable:
+
+```bash
+export SUPABASE_WORKDIR=/path/to/project
+supabase status
+```
+
+## Output formats
+
+Commands that return data support the `--output` (or `-o`) flag for machine-readable output:
+
+| Value | Description |
+|-------|-------------|
+| `pretty` | Human-readable table (default for most commands) |
+| `json` | JSON object or array |
+| `toml` | TOML format |
+| `yaml` | YAML format |
+| `env` | `KEY="value"` shell export format |
+
+```bash
+supabase status -o json
+supabase status -o env
+supabase status -o yaml
+```
+
+The `env` format is useful for writing directly to a `.env` file:
+
+```bash
+supabase status -o env > .env.local
+```
+
+### Renaming exported variables
+
+When using `-o env`, you can rename individual variables to match your app's expected names:
+
+```bash
+supabase status -o env \
+  --override-name auth.anon_key=NEXT_PUBLIC_SUPABASE_ANON_KEY \
+  --override-name api.url=NEXT_PUBLIC_SUPABASE_URL
+```
+
+## Environment variable overrides
+
+Every CLI flag can be set via environment variable using the `SUPABASE_` prefix. Flag names are uppercased and hyphens are replaced with underscores.
+
+| Flag | Environment variable |
+|------|----------------------|
+| `--db-password` | `SUPABASE_DB_PASSWORD` |
+| `--project-ref` | `SUPABASE_PROJECT_ID` |
+| `--workdir` | `SUPABASE_WORKDIR` |
+| `--output` | `SUPABASE_OUTPUT` |
+| `--debug` | `SUPABASE_DEBUG` |
+| `--experimental` | `SUPABASE_EXPERIMENTAL` |
+
+This makes it easy to configure the CLI in CI environments without modifying config files:
+
+```bash
+export SUPABASE_DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+export SUPABASE_PROJECT_ID=abcdefghijklmnopqrst
+supabase db push --linked
+```
+
+## Debug mode
+
+The `--debug` flag prints HTTP request and response details to stderr, which is helpful when diagnosing connectivity issues or unexpected API responses.
+
+```bash
+supabase link --project-ref <project-ref> --debug
+```
+
+Debug output includes:
+- The CLI version and active profile
+- Outgoing HTTP requests and response status codes
+- Error stack traces
+
+<Tip>
+You can make debug mode permanent for a session by setting `SUPABASE_DEBUG=true` in your shell.
+</Tip>
+
+## Summary of global flags
+
+These flags are available on every `supabase` command:
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--workdir` | current directory | Path to the Supabase project directory. |
+| `--profile` | `supabase` | Named profile for the Supabase API host. |
+| `--output`, `-o` | `pretty` | Output format: `pretty`, `json`, `toml`, `yaml`, `env`. |
+| `--dns-resolver` | system | DNS resolver: use `https` for DNS-over-HTTPS. |
+| `--debug` | `false` | Print debug logs to stderr. |
+| `--experimental` | `false` | Enable experimental commands. |
+| `--yes` | `false` | Answer yes to all confirmation prompts. |

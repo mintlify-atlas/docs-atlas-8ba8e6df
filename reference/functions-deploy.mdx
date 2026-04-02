@@ -1,0 +1,66 @@
+---
+title: "supabase functions deploy"
+description: "Deploy one or all Edge Functions to the linked Supabase project."
+---
+
+Deploy a named function or all functions in `supabase/functions/` to the linked Supabase project. When no function name is provided, every function in the local directory is deployed.
+
+```bash
+supabase functions deploy [name] [flags]
+```
+
+## Flags
+
+<ParamField query="--use-api" type="boolean">
+  Bundle functions server-side without using Docker. When set, `--jobs` can be used to run multiple deploys in parallel. Mutually exclusive with `--use-docker`. Default: `false`
+</ParamField>
+
+<ParamField query="--no-verify-jwt" type="boolean">
+  Disable JWT verification for the deployed function. When omitted, the value falls back to the function-level setting in `supabase/config.toml`. Default: `false`
+</ParamField>
+
+<ParamField query="--import-map" type="string">
+  Path to a Deno import map file. Overrides the import map defined in `supabase/config.toml`.
+</ParamField>
+
+<ParamField query="--jobs, -j" type="uint">
+  Maximum number of functions to deploy in parallel. Requires `--use-api`. Default: `1`
+</ParamField>
+
+<ParamField query="--prune" type="boolean">
+  Delete remote functions that exist in the Supabase project but are not present in the local `supabase/functions/` directory. Default: `false`
+</ParamField>
+
+<ParamField query="--project-ref" type="string">
+  Project ref of the Supabase project to deploy to. Overrides the project linked via `supabase link`.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Deploy a single function
+supabase functions deploy hello-world
+```
+
+```bash Deploy all functions
+supabase functions deploy
+```
+
+```bash Deploy all functions using the API bundler in parallel
+supabase functions deploy --use-api --jobs 4
+```
+
+```bash Deploy and remove functions deleted locally
+supabase functions deploy --prune
+```
+
+```bash Deploy to a specific project
+supabase functions deploy hello-world --project-ref abcdefghijklmnopqrst
+```
+
+</CodeGroup>
+
+<Warning>
+  Using `--prune` permanently deletes remote functions that are not found locally. Make sure your local directory reflects the intended state before running this flag.
+</Warning>

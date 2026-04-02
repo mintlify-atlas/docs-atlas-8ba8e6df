@@ -1,0 +1,57 @@
+---
+title: "supabase login"
+description: "Authenticate the Supabase CLI with your Supabase account using a personal access token."
+---
+
+Connect the Supabase CLI to your Supabase account. By default, the CLI opens a browser window to a Supabase dashboard login link. In non-interactive (CI) environments you must supply a token directly via `--token`.
+
+```bash
+supabase login [flags]
+```
+
+<Note>
+  Your access token is stored securely in [native credentials storage](https://github.com/zalando/go-keyring#dependencies). When native storage is unavailable, it is written to a plain text file at `~/.supabase/access-token`.
+</Note>
+
+## Flags
+
+<ParamField query="--token" type="string">
+  Use the provided access token instead of the automatic browser login flow. Generate tokens at [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens).
+</ParamField>
+
+<ParamField query="--name" type="string">
+  A human-readable label stored alongside the token in your settings. Default: auto-generated name.
+</ParamField>
+
+<ParamField query="--no-browser" type="boolean">
+  Do not open a browser window automatically during login.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic usage
+supabase login
+# You can generate an access token from https://supabase.com/dashboard/account/tokens
+# Enter your access token: sbp_****************************************
+# Finished supabase login.
+```
+
+```bash Provide token directly (CI environments)
+supabase login --token "$SUPABASE_ACCESS_TOKEN"
+# Finished supabase login.
+```
+
+```bash Login without opening a browser
+supabase login --no-browser
+# You can generate an access token from https://supabase.com/dashboard/account/tokens
+# Enter your access token: sbp_****************************************
+# Finished supabase login.
+```
+
+</CodeGroup>
+
+<Tip>
+  In CI/CD pipelines, skip `supabase login` entirely by setting the `SUPABASE_ACCESS_TOKEN` environment variable. Commands that need authentication will pick it up automatically.
+</Tip>

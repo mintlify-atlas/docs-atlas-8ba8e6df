@@ -1,0 +1,70 @@
+---
+title: "supabase db lint"
+description: "Check a database for PL/pgSQL typing errors and schema issues."
+---
+
+Lints a database for schema errors using the `plpgsql_check` extension. Checks all schemas for type errors, undeclared variables, unreachable code, and other PL/pgSQL issues.
+
+```bash
+supabase db lint [flags]
+```
+
+<Info>
+  Requires the local development stack to be running (`supabase start`) when linting against the local database. Use `--linked` or `--db-url` for remote and self-hosted databases.
+</Info>
+
+<Tip>
+  Use `--fail-on` in CI/CD pipelines to fail the build when lint issues are found at a given severity.
+</Tip>
+
+## Flags
+
+<ParamField query="--db-url" type="string">
+  Lint the database specified by this connection string (must be percent-encoded). Mutually exclusive with `--linked` and `--local`.
+</ParamField>
+
+<ParamField query="--linked" type="boolean" default="false">
+  Lint the linked project for schema errors. Mutually exclusive with `--db-url` and `--local`.
+</ParamField>
+
+<ParamField query="--local" type="boolean" default="true">
+  Lint the local database for schema errors. Mutually exclusive with `--db-url` and `--linked`.
+</ParamField>
+
+<ParamField query="--schema, -s" type="string[]">
+  Comma-separated list of schemas to lint. Default: all schemas.
+</ParamField>
+
+<ParamField query="--level" type="string" default="warning">
+  Minimum error level to emit. Allowed values: `warning`, `error`. Default: `warning`.
+</ParamField>
+
+<ParamField query="--fail-on" type="string" default="none">
+  Error level at which the command exits with a non-zero status. Allowed values:
+
+  - `none` — always exit zero (default)
+  - `warning` — exit non-zero if any warnings or errors are found
+  - `error` — exit non-zero only if errors are found
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic usage
+supabase db lint
+```
+
+```bash Lint with warnings for a specific schema
+supabase db lint --level warning --schema storage
+```
+
+```bash Lint linked project and fail on any warning
+supabase db lint --linked --fail-on warning
+```
+
+```bash Lint a self-hosted database
+supabase db lint --db-url "postgres://user:pass@127.0.0.1:5432/postgres"
+```
+
+</CodeGroup>

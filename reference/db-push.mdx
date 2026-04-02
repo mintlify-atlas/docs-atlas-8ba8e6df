@@ -1,0 +1,74 @@
+---
+title: "supabase db push"
+description: "Push local migrations to a remote or self-hosted database."
+---
+
+Pushes all pending local migrations to a remote database. On first run, creates a migration history table at `supabase_migrations.schema_migrations`. Subsequent pushes skip migrations already recorded in that table.
+
+```bash
+supabase db push [flags]
+```
+
+<Info>
+  Requires your local project to be linked to a remote database via `supabase link`. For self-hosted databases, pass the connection string using `--db-url`.
+</Info>
+
+<Tip>
+  Use `--dry-run` to preview which migrations would be applied before committing. To repair the migration history table (e.g. mark a migration as applied without running it), use `supabase migration repair`.
+</Tip>
+
+## Flags
+
+<ParamField query="--include-all" type="boolean" default="false">
+  Include all migrations not found in the remote migration history table, regardless of timestamp ordering.
+</ParamField>
+
+<ParamField query="--include-roles" type="boolean" default="false">
+  Include custom roles from `supabase/roles.sql` before applying migrations.
+</ParamField>
+
+<ParamField query="--include-seed" type="boolean" default="false">
+  Include seed data from your config after applying migrations.
+</ParamField>
+
+<ParamField query="--dry-run" type="boolean" default="false">
+  Print the migrations that would be applied without actually applying them.
+</ParamField>
+
+<ParamField query="--db-url" type="string">
+  Push to the database specified by this connection string (must be percent-encoded). Mutually exclusive with `--linked` and `--local`.
+</ParamField>
+
+<ParamField query="--linked" type="boolean" default="true">
+  Push to the linked project. Mutually exclusive with `--db-url` and `--local`.
+</ParamField>
+
+<ParamField query="--local" type="boolean" default="false">
+  Push to the local database. Mutually exclusive with `--db-url` and `--linked`.
+</ParamField>
+
+<ParamField query="--password, -p" type="string">
+  Password to your remote Postgres database. Can also be set via the `DB_PASSWORD` environment variable.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic usage
+supabase db push
+```
+
+```bash Self-hosted database
+supabase db push --db-url "postgres://user:pass@127.0.0.1:5432/postgres"
+```
+
+```bash Dry run
+supabase db push --dry-run
+```
+
+```bash Push with roles and seed data
+supabase db push --include-roles --include-seed
+```
+
+</CodeGroup>
